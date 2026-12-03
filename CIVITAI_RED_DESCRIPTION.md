@@ -1,6 +1,6 @@
 # Wan 2.2 5B Video Studio — Auto-Ratio TI2V, FunControl Motion Transfer & 3-Stage 2x 48fps Master
 
-> **v1.0.0 Release** — Works on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported). Ships as **one unified workflow (`Wan22_5B_Video_Studio.json`)** with **beginner-friendly sticky-note guides on every Zone** and all optional stages (`Stage 2`, `Stage 3`, `SageAttention`) **bypassed by default** for zero-error first runs.  
+> **v1.0.1 Release** — Works on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported). Ships as **one unified workflow (`Wan22_5B_Video_Studio.json`)** with **beginner-friendly sticky-note guides on every Zone**. Mode 2 (`Zone 3B` FunControl) ships **muted by default** and Stage 2/3 & SageAttention ship **bypassed by default** for true **zero missing-file validation errors** on Mode 1 first runs.  
 > **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
 
 ![Wan 2.2 5B Video Studio](https://raw.githubusercontent.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/main/assets/banner_wan22_video_studio.png)
@@ -32,7 +32,7 @@ Select **any Wan 2.2 5B model** (`.safetensors` out-of-the-box, or swap `UNETLoa
 
 ### 2. Zero-Crop Auto-Ratio (`Wan22StudioAutoSize`) & Lazy FunControl Mode (`Wan22StudioModeSwitch`)
 * **Mode 1 (`Standard TI2V`)**: Automatically detects portrait, square, or widescreen photo aspect ratios (16px-aligned up to `max_size = 720 / 1024`) and calculates strict Wan 2.2 **`4n + 1`** frame counts — zero center-crop distortion. Unlink `start_image` anytime for pure Text-to-Video.
-* **Mode 2 (`FunControl Motion & Dance Transfer`)**: Switch **Unified Mode Switch** to `2: [FunControl]` to transfer Canny motion skeletons + reference audio onto any target character image. While Mode 1 is active, Mode 2's model loader and reference video consume **0 VRAM and 0s** thanks to ComfyUI lazy evaluation.
+* **Mode 2 (`FunControl Motion & Dance Transfer`)**: Ships **muted (`mode=2`)** by default in `Zone 3B` so Mode 1 has zero validation errors if you haven't downloaded a Fun-Control checkpoint yet. To run Mode 2: toggle `Zone 3B` ON in **Mode 2 Muter Switch**, switch **Unified Mode Switch** to `2: [FunControl]`, and Queue — Canny motion skeletons + reference audio are routed cleanly onto your target character image.
 
 > **FunControl Quality Tip (`Canny` vs. `DWPose`):** The built-in `Canny` node also extracts background lines, which can clash with your target character's background if the driving clip has a busy scene. For noticeably cleaner motion transfer, use a clean/simple-background driving video, or swap `Canny` for a human-skeleton preprocessor (`DWPose` / `OpenPose` from `comfyui_controlnet_aux`).
 
@@ -43,13 +43,14 @@ Select **any Wan 2.2 5B model** (`.safetensors` out-of-the-box, or swap `UNETLoa
 ## Installation
 
 1. **Install This Custom Node Pack (Required)**:  
-   https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio
-   ```bash
-   cd ComfyUI/custom_nodes
-   git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
-   cd ComfyUI-Wan22-5B-Video-Studio
-   pip install -r requirements.txt
-   ```
+   * **Easiest (Inside ComfyUI)**: Open **ComfyUI Manager → `Install via Git URL`**, paste `https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio`, and restart ComfyUI.
+   * **Or via Terminal**:
+     ```bash
+     cd ComfyUI/custom_nodes
+     git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
+     cd ComfyUI-Wan22-5B-Video-Studio
+     pip install -r requirements.txt
+     ```
 2. **Community Node Packs (via ComfyUI Manager)**:
    * **Required**: `rgthree-comfy`, `ComfyUI-VideoHelperSuite`
    * **Optional**: `ComfyUI-Frame-Interpolation` (Stage 2 RIFE), `ComfyUI-KJNodes` (SageAttention, bypassed by default), `ComfyUI-GGUF` (only if swapping `UNETLoader` to `UnetLoaderGGUF`)

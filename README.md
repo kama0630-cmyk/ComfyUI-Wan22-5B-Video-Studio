@@ -43,12 +43,18 @@ An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 
 ## 1. Installation
 
 ### Step 1 — Install This Pack
-```bash
-cd ComfyUI/custom_nodes
-git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
-cd ComfyUI-Wan22-5B-Video-Studio
-pip install -r requirements.txt
-```
+* **Option A (Recommended for Beginners — Inside ComfyUI):**  
+  Open **ComfyUI Manager → `Install via Git URL`**, paste the URL below, and restart ComfyUI:
+  ```text
+  https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio
+  ```
+* **Option B (Terminal `git clone`):**
+  ```bash
+  cd ComfyUI/custom_nodes
+  git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
+  cd ComfyUI-Wan22-5B-Video-Studio
+  pip install -r requirements.txt
+  ```
 
 ### Step 2 — Install Required & Optional Community Node Packs
 Install via **ComfyUI Manager** or `git clone` inside `ComfyUI/custom_nodes/`:
@@ -111,9 +117,11 @@ python download_optional_models.py --group all
 | **With Fast / Acceleration LoRA** | `6–8` | `1.0` | `euler` | `beta` | Add your LoRA in `Power Lora Loader`; CFG 1.0 skips negative |
 
 ### C. Mode 2 — FunControl Motion & Dance Transfer
-1. Select your Wan 2.2 Fun-Control 5B model in **Zone 1 → `[Mode 2]`** (`.safetensors` or swap to `UnetLoaderGGUF`).
-2. Load your driving motion video in **Zone 3B → `VHS_LoadVideo`** and target character image in **`[Mode 2] Target Character Image`**.
-3. Switch **Unified Mode Switch** (`Zone 4`) to `2: [FunControl] Motion & Dance Transfer` and click **Queue Prompt**. Reference audio is routed automatically to the output MP4.
+*(Ships **Muted (`mode=2`)** by default in `Zone 3B` so Mode 1 runs with zero missing-file errors even if you don't own a Fun-Control model yet.)*
+1. Toggle **`Zone 3B`** **ON** inside **Zone 4 → `Mode 2 Muter Switch`**.
+2. Select your Wan 2.2 Fun-Control 5B model in **Zone 3B → `[Mode 2] Fun-Control 5B Model`** (`.safetensors` or swap to `UnetLoaderGGUF`).
+3. Load your driving motion video in **Zone 3B → `VHS_LoadVideo`** and target character image in **`[Mode 2] Target Character Image`**.
+4. Switch **Unified Mode Switch** (`Zone 4`) to `2: [FunControl] Motion & Dance Transfer` and click **Queue Prompt**. Reference audio is routed automatically to the output MP4.
 
 > **FunControl Quality Tip (`Canny` vs. `DWPose`):** The built-in `Canny` node also extracts background lines, which can clash with your target character's background if the driving clip has a busy scene. For noticeably cleaner motion transfer, use a clean/simple-background driving video, or swap `Canny` for a human-skeleton preprocessor (`DWPose` / `OpenPose` from `comfyui_controlnet_aux`).
 

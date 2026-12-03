@@ -1,7 +1,7 @@
 {
   "id": "8df74023-6de3-502b-b9ac-b877b200765f",
   "revision": 0,
-  "last_node_id": 34,
+  "last_node_id": 35,
   "last_link_id": 47,
   "nodes": [
     {
@@ -23,7 +23,7 @@
       "title": "Zone 1 Guide — Engine, GGUF Swap & Empty LoRA Slot",
       "properties": {},
       "widgets_values": [
-        "BEGINNER SETUP (ZONE 1):\n1) Encoders (One-Time): Run `python download_optional_models.py --group encoders` to install `umt5_xxl_fp8_e4m3fn_scaled.safetensors` & `wan2.2_vae.safetensors`.\n2) Diffusion Model: Pick any Wan 2.2 5B TI2V `.safetensors` in [Mode 1 UNETLoader]. (Optional) Pick a Wan 2.2 Fun-Control 5B model in [Mode 2 UNETLoader].\n3) WANT GGUF (Q4-Q8) INSTEAD? Install `ComfyUI-GGUF`, replace either UNETLoader with `UnetLoaderGGUF`, pick your `.gguf` from `models/unet/`, and connect `MODEL` to Mode Switch! Unused mode loaders are 100% lazy-skipped.\n4) Power Lora Loader: Ships 100% EMPTY. Add your own Wan 2.2 LoRAs anytime (see Zone 4 Note for Speed/Fast LoRA sampler settings).\n5) SageAttention: Bypassed by default for zero-error first runs; includes automatic PyTorch fallback if enabled without sageattention installed."
+        "BEGINNER SETUP (ZONE 1):\n1) Encoders (One-Time): Run `python download_optional_models.py --group encoders` to install `umt5_xxl_fp8_e4m3fn_scaled.safetensors` & `wan2.2_vae.safetensors`.\n2) Diffusion Model: Pick any Wan 2.2 5B TI2V `.safetensors` in [Mode 1 UNETLoader]. (Optional Fun-Control 5B loader lives inside Zone 3B, muted by default.)\n3) WANT GGUF (Q4-Q8) INSTEAD? Install `ComfyUI-GGUF`, replace either UNETLoader with `UnetLoaderGGUF`, pick your `.gguf` from `models/unet/`, and connect `MODEL` to Mode Switch!\n4) Power Lora Loader: Ships 100% EMPTY. Add your own Wan 2.2 LoRAs anytime (see Zone 4 Note for Speed/Fast LoRA sampler settings).\n5) SageAttention: Bypassed by default for zero-error first runs; includes automatic PyTorch fallback if enabled without sageattention installed."
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -71,7 +71,7 @@
       "title": "Zone 3 & 4 Guide — 3-Click Quick Start, Auto-Ratio & Presets",
       "properties": {},
       "widgets_values": [
-        "3-CLICK QUICK START:\n  Click 1: Load a photo in [Mode 1: Start Image] (or leave Mode 1 & disconnect start_image for pure Text-to-Video).\n  Click 2: Adjust `max_size` (720 = fast, 1024 = crisp) and `duration_sec` (1-10s -> auto 4n+1 frames) in Auto-Ratio Calculator.\n  Click 3: Click [Queue Prompt]! Stage 1 renders a clean 24fps preview first.\n\nSAMPLER PRESETS (Zone 4 KSampler):\n  - Base Wan 2.2 5B (No LoRA, default): 20 steps | CFG 5.0 | uni_pc / simple\n  - With Fast/Speed LoRA in Zone 1:      6-8 steps | CFG 1.0 | euler / beta\nFUNCONTROL (MODE 2): Switch Mode Switch to `2: [FunControl]`, pick a motion video & character photo, and Queue. Audio syncs automatically!"
+        "3-CLICK QUICK START:\n  Click 1: Load a photo in [Mode 1: Start Image] (or disconnect start_image for pure Text-to-Video).\n  Click 2: Adjust `max_size` (720 = fast, 1024 = crisp) and `duration_sec` (1-10s -> auto 4n+1 frames) in Auto-Ratio Calculator.\n  Click 3: Click [Queue Prompt]! Stage 1 renders a clean 24fps preview first.\n\nSAMPLER PRESETS (Zone 4 KSampler):\n  - Base Wan 2.2 5B (No LoRA, default): 20 steps | CFG 5.0 | uni_pc / simple\n  - With Fast/Speed LoRA in Zone 1:      6-8 steps | CFG 1.0 | euler / beta\nFUNCONTROL (MODE 2, Muted by default for 0% Mode 1 errors): Toggle `Zone 3B` ON in [Mode 2 Muter Switch], switch Mode Switch to `2: [FunControl]`, pick video & photo, and Queue!"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -289,59 +289,6 @@
     },
     {
       "id": 9,
-      "type": "UNETLoader",
-      "pos": [
-        -130,
-        35
-      ],
-      "size": [
-        370,
-        90
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "unet_name",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "unet_name"
-          }
-        },
-        {
-          "name": "weight_dtype",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "weight_dtype"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "MODEL",
-          "type": "MODEL",
-          "slot_index": 0,
-          "links": [
-            20
-          ]
-        }
-      ],
-      "title": "[Mode 2] Fun-Control 5B Model (Lazy-Skipped in Mode 1)",
-      "properties": {
-        "Node name for S&R": "UNETLoader"
-      },
-      "widgets_values": [
-        "wan2.2_fun_control_5B_fp16.safetensors",
-        "default"
-      ],
-      "color": "#323",
-      "bgcolor": "#435"
-    },
-    {
-      "id": 10,
       "type": "Power Lora Loader (rgthree)",
       "pos": [
         280,
@@ -352,7 +299,7 @@
         140
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -409,7 +356,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 11,
+      "id": 10,
       "type": "ModelSamplingSD3",
       "pos": [
         280,
@@ -420,7 +367,7 @@
         70
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -458,7 +405,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 12,
+      "id": 11,
       "type": "PathchSageAttentionKJ",
       "pos": [
         480,
@@ -469,7 +416,7 @@
         85
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 4,
       "inputs": [
         {
@@ -518,7 +465,7 @@
       "bgcolor": "#535"
     },
     {
-      "id": 13,
+      "id": 12,
       "type": "LoadImage",
       "pos": [
         -810,
@@ -529,7 +476,7 @@
         390
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -579,7 +526,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 14,
+      "id": 13,
       "type": "Wan22StudioAutoSize",
       "pos": [
         -420,
@@ -590,7 +537,7 @@
         175
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -681,7 +628,7 @@
       "bgcolor": "#335"
     },
     {
-      "id": 15,
+      "id": 14,
       "type": "Wan22ImageToVideoLatent",
       "pos": [
         -420,
@@ -692,7 +639,7 @@
         170
       ],
       "flags": {},
-      "order": 14,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -763,11 +710,64 @@
       "bgcolor": "#335"
     },
     {
+      "id": 15,
+      "type": "UNETLoader",
+      "pos": [
+        -420,
+        1180
+      ],
+      "size": [
+        310,
+        90
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            20
+          ]
+        }
+      ],
+      "title": "[Mode 2] Fun-Control 5B Model (or UnetLoaderGGUF)",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "wan2.2_fun_control_5B_fp16.safetensors",
+        "default"
+      ],
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
       "id": 16,
       "type": "VHS_LoadVideo",
       "pos": [
         -810,
-        1190
+        1180
       ],
       "size": [
         360,
@@ -775,7 +775,7 @@
       ],
       "flags": {},
       "order": 15,
-      "mode": 0,
+      "mode": 2,
       "inputs": [
         {
           "name": "meta_batch",
@@ -914,15 +914,15 @@
       "type": "Canny",
       "pos": [
         -420,
-        1190
+        1310
       ],
       "size": [
-        300,
+        310,
         100
       ],
       "flags": {},
       "order": 16,
-      "mode": 0,
+      "mode": 2,
       "inputs": [
         {
           "name": "image",
@@ -980,7 +980,7 @@
       ],
       "flags": {},
       "order": 17,
-      "mode": 0,
+      "mode": 2,
       "inputs": [
         {
           "name": "image",
@@ -1032,15 +1032,15 @@
       "type": "Wan22FunControlToVideo",
       "pos": [
         -420,
-        1340
+        1450
       ],
       "size": [
-        300,
+        310,
         260
       ],
       "flags": {},
       "order": 18,
-      "mode": 0,
+      "mode": 2,
       "inputs": [
         {
           "name": "positive",
@@ -1402,7 +1402,7 @@
       ],
       "size": [
         320,
-        150
+        120
       ],
       "flags": {},
       "order": 22,
@@ -1426,6 +1426,37 @@
     },
     {
       "id": 24,
+      "type": "Fast Groups Muter (rgthree)",
+      "pos": [
+        1740,
+        460
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Mode 2 Muter Switch (Enable Zone 3B for FunControl)",
+      "properties": {
+        "cnr_id": "rgthree-comfy",
+        "matchColors": "",
+        "matchTitle": "Zone 3B",
+        "showNav": true,
+        "showAllGraphs": true,
+        "sort": "position",
+        "customSortAlphabet": "",
+        "toggleRestriction": "default",
+        "Node name for S&R": "Fast Groups Muter (rgthree)"
+      },
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
+      "id": 25,
       "type": "KSampler",
       "pos": [
         1360,
@@ -1436,7 +1467,7 @@
         360
       ],
       "flags": {},
-      "order": 23,
+      "order": 24,
       "mode": 0,
       "inputs": [
         {
@@ -1535,7 +1566,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 25,
+      "id": 26,
       "type": "VAEDecodeTiled",
       "pos": [
         2170,
@@ -1546,7 +1577,7 @@
         150
       ],
       "flags": {},
-      "order": 24,
+      "order": 25,
       "mode": 0,
       "inputs": [
         {
@@ -1616,7 +1647,7 @@
       "bgcolor": "#335"
     },
     {
-      "id": 26,
+      "id": 27,
       "type": "Wan22StudioVRAMCleanup",
       "pos": [
         2450,
@@ -1627,7 +1658,7 @@
         75
       ],
       "flags": {},
-      "order": 25,
+      "order": 26,
       "mode": 0,
       "inputs": [
         {
@@ -1668,7 +1699,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 27,
+      "id": 28,
       "type": "VHS_VideoCombine",
       "pos": [
         2170,
@@ -1679,7 +1710,7 @@
         330
       ],
       "flags": {},
-      "order": 26,
+      "order": 27,
       "mode": 0,
       "inputs": [
         {
@@ -1788,7 +1819,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 28,
+      "id": 29,
       "type": "Wan22StudioColorMatch",
       "pos": [
         2780,
@@ -1799,7 +1830,7 @@
         110
       ],
       "flags": {},
-      "order": 27,
+      "order": 28,
       "mode": 4,
       "inputs": [
         {
@@ -1852,7 +1883,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 29,
+      "id": 30,
       "type": "RIFE VFI",
       "pos": [
         3060,
@@ -1863,7 +1894,7 @@
         270
       ],
       "flags": {},
-      "order": 28,
+      "order": 29,
       "mode": 4,
       "inputs": [
         {
@@ -1981,7 +2012,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 30,
+      "id": 31,
       "type": "VHS_VideoCombine",
       "pos": [
         2780,
@@ -1992,7 +2023,7 @@
         330
       ],
       "flags": {},
-      "order": 29,
+      "order": 30,
       "mode": 4,
       "inputs": [
         {
@@ -2101,7 +2132,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 31,
+      "id": 32,
       "type": "UpscaleModelLoader",
       "pos": [
         3440,
@@ -2112,7 +2143,7 @@
         60
       ],
       "flags": {},
-      "order": 30,
+      "order": 31,
       "mode": 4,
       "inputs": [
         {
@@ -2145,7 +2176,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 32,
+      "id": 33,
       "type": "ImageUpscaleWithModel",
       "pos": [
         3740,
@@ -2156,7 +2187,7 @@
         60
       ],
       "flags": {},
-      "order": 31,
+      "order": 32,
       "mode": 4,
       "inputs": [
         {
@@ -2188,7 +2219,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 33,
+      "id": 34,
       "type": "Wan22StudioVRAMCleanup",
       "pos": [
         3740,
@@ -2199,7 +2230,7 @@
         75
       ],
       "flags": {},
-      "order": 32,
+      "order": 33,
       "mode": 4,
       "inputs": [
         {
@@ -2239,7 +2270,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 34,
+      "id": 35,
       "type": "VHS_VideoCombine",
       "pos": [
         3440,
@@ -2250,7 +2281,7 @@
         330
       ],
       "flags": {},
-      "order": 33,
+      "order": 34,
       "mode": 4,
       "inputs": [
         {
@@ -2378,9 +2409,9 @@
     ],
     [
       3,
-      13,
+      12,
       0,
-      14,
+      13,
       0,
       "IMAGE"
     ],
@@ -2388,39 +2419,39 @@
       4,
       7,
       0,
-      15,
+      14,
       0,
       "VAE"
     ],
     [
       5,
-      13,
+      12,
       0,
-      15,
+      14,
       1,
       "IMAGE"
     ],
     [
       6,
-      14,
+      13,
       0,
-      15,
+      14,
       2,
       "INT"
     ],
     [
       7,
-      14,
+      13,
       1,
-      15,
+      14,
       3,
       "INT"
     ],
     [
       8,
-      14,
+      13,
       2,
-      15,
+      14,
       4,
       "INT"
     ],
@@ -2498,7 +2529,7 @@
     ],
     [
       18,
-      15,
+      14,
       0,
       22,
       4,
@@ -2506,7 +2537,7 @@
     ],
     [
       19,
-      13,
+      12,
       0,
       22,
       5,
@@ -2514,7 +2545,7 @@
     ],
     [
       20,
-      9,
+      15,
       0,
       22,
       6,
@@ -2564,12 +2595,20 @@
       26,
       22,
       0,
-      10,
+      9,
       0,
       "MODEL"
     ],
     [
       27,
+      9,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      28,
       10,
       0,
       11,
@@ -2577,18 +2616,10 @@
       "MODEL"
     ],
     [
-      28,
+      29,
       11,
       0,
-      12,
-      0,
-      "MODEL"
-    ],
-    [
-      29,
-      12,
-      0,
-      24,
+      25,
       0,
       "MODEL"
     ],
@@ -2596,7 +2627,7 @@
       30,
       22,
       1,
-      24,
+      25,
       1,
       "CONDITIONING"
     ],
@@ -2604,7 +2635,7 @@
       31,
       22,
       2,
-      24,
+      25,
       2,
       "CONDITIONING"
     ],
@@ -2612,15 +2643,15 @@
       32,
       22,
       3,
-      24,
+      25,
       3,
       "LATENT"
     ],
     [
       33,
-      24,
-      0,
       25,
+      0,
+      26,
       0,
       "LATENT"
     ],
@@ -2628,23 +2659,23 @@
       34,
       7,
       0,
-      25,
+      26,
       1,
       "VAE"
     ],
     [
       35,
-      25,
-      0,
       26,
+      0,
+      27,
       0,
       "IMAGE"
     ],
     [
       36,
-      26,
-      0,
       27,
+      0,
+      28,
       0,
       "IMAGE"
     ],
@@ -2652,15 +2683,15 @@
       37,
       22,
       5,
-      27,
+      28,
       1,
       "AUDIO"
     ],
     [
       38,
-      26,
+      27,
       0,
-      28,
+      29,
       0,
       "IMAGE"
     ],
@@ -2668,23 +2699,23 @@
       39,
       22,
       4,
-      28,
+      29,
       1,
       "IMAGE"
     ],
     [
       40,
-      28,
-      0,
       29,
+      0,
+      30,
       0,
       "IMAGE"
     ],
     [
       41,
-      29,
-      0,
       30,
+      0,
+      31,
       0,
       "IMAGE"
     ],
@@ -2692,39 +2723,39 @@
       42,
       22,
       5,
-      30,
+      31,
       1,
       "AUDIO"
     ],
     [
       43,
-      31,
-      0,
       32,
+      0,
+      33,
       0,
       "UPSCALE_MODEL"
     ],
     [
       44,
-      29,
+      30,
       0,
-      32,
+      33,
       1,
       "IMAGE"
     ],
     [
       45,
-      32,
-      0,
       33,
+      0,
+      34,
       0,
       "IMAGE"
     ],
     [
       46,
-      33,
-      0,
       34,
+      0,
+      35,
       0,
       "IMAGE"
     ],
@@ -2732,7 +2763,7 @@
       47,
       22,
       5,
-      34,
+      35,
       1,
       "AUDIO"
     ]
