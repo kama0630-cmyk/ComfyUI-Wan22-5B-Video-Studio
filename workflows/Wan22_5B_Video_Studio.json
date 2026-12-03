@@ -1,0 +1,2853 @@
+{
+  "id": "8df74023-6de3-502b-b9ac-b877b200765f",
+  "revision": 0,
+  "last_node_id": 34,
+  "last_link_id": 47,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        -840,
+        -470
+      ],
+      "size": [
+        1510,
+        250
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Zone 1 Guide — Engine, GGUF Swap & Empty LoRA Slot",
+      "properties": {},
+      "widgets_values": [
+        "BEGINNER SETUP (ZONE 1):\n1) Encoders (One-Time): Run `python download_optional_models.py --group encoders` to install `umt5_xxl_fp8_e4m3fn_scaled.safetensors` & `wan2.2_vae.safetensors`.\n2) Diffusion Model: Pick any Wan 2.2 5B TI2V `.safetensors` in [Mode 1 UNETLoader]. (Optional) Pick a Wan 2.2 Fun-Control 5B model in [Mode 2 UNETLoader].\n3) WANT GGUF (Q4-Q8) INSTEAD? Install `ComfyUI-GGUF`, replace either UNETLoader with `UnetLoaderGGUF`, pick your `.gguf` from `models/unet/`, and connect `MODEL` to Mode Switch! Unused mode loaders are 100% lazy-skipped.\n4) Power Lora Loader: Ships 100% EMPTY. Add your own Wan 2.2 LoRAs anytime (see Zone 4 Note for Speed/Fast LoRA sampler settings).\n5) SageAttention: Bypassed by default for zero-error first runs; includes automatic PyTorch fallback if enabled without sageattention installed."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "Note",
+      "pos": [
+        720,
+        -470
+      ],
+      "size": [
+        560,
+        250
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Zone 2 Guide — Shared Prompts (Both Modes)",
+      "properties": {},
+      "widgets_values": [
+        "PROMPTS (SHARED BY MODE 1 & MODE 2):\n1) Positive Prompt: Describe subject motion, camera movement (e.g., slow push-in, gentle pan), fabric/hair physics, and lighting.\n2) Negative Prompt: Active when using Base Wan 2.2 5B (CFG 5.0).\n   Note: If you load a Fast/Turbo LoRA and lower CFG to 1.0, ComfyUI skips negative conditioning for speed."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 3,
+      "type": "Note",
+      "pos": [
+        1330,
+        -470
+      ],
+      "size": [
+        760,
+        250
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Zone 3 & 4 Guide — 3-Click Quick Start, Auto-Ratio & Presets",
+      "properties": {},
+      "widgets_values": [
+        "3-CLICK QUICK START:\n  Click 1: Load a photo in [Mode 1: Start Image] (or leave Mode 1 & disconnect start_image for pure Text-to-Video).\n  Click 2: Adjust `max_size` (720 = fast, 1024 = crisp) and `duration_sec` (1-10s -> auto 4n+1 frames) in Auto-Ratio Calculator.\n  Click 3: Click [Queue Prompt]! Stage 1 renders a clean 24fps preview first.\n\nSAMPLER PRESETS (Zone 4 KSampler):\n  - Base Wan 2.2 5B (No LoRA, default): 20 steps | CFG 5.0 | uni_pc / simple\n  - With Fast/Speed LoRA in Zone 1:      6-8 steps | CFG 1.0 | euler / beta\nFUNCONTROL (MODE 2): Switch Mode Switch to `2: [FunControl]`, pick a motion video & character photo, and Queue. Audio syncs automatically!"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        2140,
+        -470
+      ],
+      "size": [
+        560,
+        250
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage 1 Guide — 24fps Native Preview",
+      "properties": {},
+      "widgets_values": [
+        "STAGE 1 (ACTIVE BY DEFAULT):\n1) Uses built-in ComfyUI `VAEDecodeTiled` — zero extra decoder downloads needed.\n2) Keep KSampler `control_after_generate` on `randomize` while hunting good motion, then switch to `fixed` once you find a winner.\n3) Once you like the 24fps motion, enable Stage 2 (and optionally Stage 3) in [Stage Render Switch] and re-run the same seed!"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 5,
+      "type": "Note",
+      "pos": [
+        2750,
+        -470
+      ],
+      "size": [
+        1280,
+        250
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage 2 & Stage 3 Guide — Color Match, 48fps RIFE & 2x Master Upscale",
+      "properties": {},
+      "widgets_values": [
+        "STAGE 2 & STAGE 3 (BYPASSED BY DEFAULT FOR ZERO-ERROR FIRST RUNS):\n1) Stage 2 [Color Match + 48fps RIFE]:\n   - `Wan22StudioColorMatch` (MKL) locks skin tones & contrast across every frame back to your original input photo (zero color drift).\n   - `RIFE VFI` (2x) smoothly interpolates 24fps -> 48fps. (`rife47.pth` auto-downloads on first Stage 2 run via ComfyUI-Frame-Interpolation.)\n2) Stage 3 [2x RealESRGAN + 48fps Master]:\n   - Download `RealESRGAN_x2.pth` first: `python download_optional_models.py --group upscaler`\n   - IMPORTANT: Always turn ON **Stage 2 AND Stage 3 together** in [Stage Render Switch] so Stage 3 receives 48fps frames and exports true 48fps with zero slow-motion drift!"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 6,
+      "type": "CLIPLoader",
+      "pos": [
+        -810,
+        -100
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "clip_name"
+          }
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "type"
+          }
+        },
+        {
+          "name": "device",
+          "type": "COMBO",
+          "link": null,
+          "shape": 7,
+          "widget": {
+            "name": "device"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 0,
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "title": "Text Encoder (UMT5-XXL FP8)",
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "wan",
+        "default"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 7,
+      "type": "VAELoader",
+      "pos": [
+        -450,
+        -100
+      ],
+      "size": [
+        280,
+        70
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "vae_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 0,
+          "links": [
+            4,
+            12,
+            34
+          ]
+        }
+      ],
+      "title": "Wan 2.2 Dedicated VAE",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "wan2.2_vae.safetensors"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 8,
+      "type": "UNETLoader",
+      "pos": [
+        -130,
+        -100
+      ],
+      "size": [
+        370,
+        90
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "[Mode 1] Wan 2.2 5B TI2V Model (or swap for UnetLoaderGGUF)",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "wan2.2_ti2v_5B_fp16.safetensors",
+        "default"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 9,
+      "type": "UNETLoader",
+      "pos": [
+        -130,
+        35
+      ],
+      "size": [
+        370,
+        90
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            20
+          ]
+        }
+      ],
+      "title": "[Mode 2] Fun-Control 5B Model (Lazy-Skipped in Mode 1)",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "wan2.2_fun_control_5B_fp16.safetensors",
+        "default"
+      ],
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
+      "id": 10,
+      "type": "Power Lora Loader (rgthree)",
+      "pos": [
+        280,
+        -100
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 26,
+          "dir": 3,
+          "shape": 7
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": null,
+          "dir": 3,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            27
+          ],
+          "dir": 4,
+          "shape": 3
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [],
+          "dir": 4,
+          "shape": 3
+        }
+      ],
+      "title": "Power Lora Loader (Add Your Own Wan 2.2 LoRAs)",
+      "properties": {
+        "cnr_id": "rgthree-comfy",
+        "Show Strengths": "Single Strength",
+        "Match": "",
+        "Node name for S&R": "Power Lora Loader (rgthree)"
+      },
+      "widgets_values": [
+        {},
+        {
+          "type": "PowerLoraLoaderHeaderWidget"
+        },
+        {},
+        ""
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 11,
+      "type": "ModelSamplingSD3",
+      "pos": [
+        280,
+        75
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 27
+        },
+        {
+          "name": "shift",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shift"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            28
+          ]
+        }
+      ],
+      "title": "ModelSamplingSD3 (Shift 5.0)",
+      "properties": {
+        "Node name for S&R": "ModelSamplingSD3"
+      },
+      "widgets_values": [
+        5.0
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 12,
+      "type": "PathchSageAttentionKJ",
+      "pos": [
+        480,
+        75
+      ],
+      "size": [
+        170,
+        85
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 28
+        },
+        {
+          "name": "sage_attention",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sage_attention"
+          }
+        },
+        {
+          "name": "allow_compile",
+          "type": "BOOLEAN",
+          "link": null,
+          "shape": 7,
+          "widget": {
+            "name": "allow_compile"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            29
+          ]
+        }
+      ],
+      "title": "SageAttention (Optional)",
+      "properties": {
+        "cnr_id": "comfyui-kjnodes",
+        "Node name for S&R": "PathchSageAttentionKJ"
+      },
+      "widgets_values": [
+        "auto",
+        false
+      ],
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 13,
+      "type": "LoadImage",
+      "pos": [
+        -810,
+        310
+      ],
+      "size": [
+        360,
+        390
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            3,
+            5,
+            19
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "title": "[Mode 1] Start Image (Disconnect for Pure T2V)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 14,
+      "type": "Wan22StudioAutoSize",
+      "pos": [
+        -420,
+        310
+      ],
+      "size": [
+        300,
+        175
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 3,
+          "shape": 7
+        },
+        {
+          "name": "max_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_size"
+          }
+        },
+        {
+          "name": "duration_sec",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "duration_sec"
+          }
+        },
+        {
+          "name": "fps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "fps"
+          }
+        },
+        {
+          "name": "fallback_width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "fallback_width"
+          }
+        },
+        {
+          "name": "fallback_height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "fallback_height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "slot_index": 1,
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "frame_count",
+          "type": "INT",
+          "slot_index": 2,
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "Auto-Ratio & 4n+1 Frame Calculator",
+      "properties": {
+        "Node name for S&R": "Wan22StudioAutoSize"
+      },
+      "widgets_values": [
+        1024,
+        5,
+        24,
+        1280,
+        720
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 15,
+      "type": "Wan22ImageToVideoLatent",
+      "pos": [
+        -420,
+        530
+      ],
+      "size": [
+        300,
+        170
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 4
+        },
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": 5,
+          "shape": 7
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 6,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 7,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": 8,
+          "widget": {
+            "name": "length"
+          }
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            18
+          ]
+        }
+      ],
+      "title": "Wan 2.2 TI2V Latent Builder",
+      "properties": {
+        "Node name for S&R": "Wan22ImageToVideoLatent"
+      },
+      "widgets_values": [
+        768,
+        1024,
+        121,
+        1
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 16,
+      "type": "VHS_LoadVideo",
+      "pos": [
+        -810,
+        1190
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "meta_batch",
+          "type": "VHS_BatchManager",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "video",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "video"
+          }
+        },
+        {
+          "name": "force_rate",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "force_rate"
+          }
+        },
+        {
+          "name": "custom_width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "custom_width"
+          }
+        },
+        {
+          "name": "custom_height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "custom_height"
+          }
+        },
+        {
+          "name": "frame_load_cap",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "frame_load_cap"
+          }
+        },
+        {
+          "name": "skip_first_frames",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "skip_first_frames"
+          }
+        },
+        {
+          "name": "select_every_nth",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "select_every_nth"
+          }
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "shape": 7,
+          "widget": {
+            "name": "format"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "frame_count",
+          "type": "INT",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": [
+            25
+          ]
+        },
+        {
+          "name": "video_info",
+          "type": "VHS_VIDEOINFO",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "title": "[Mode 2] Reference Motion Video + Audio",
+      "properties": {
+        "cnr_id": "comfyui-videohelpersuite",
+        "Node name for S&R": "VHS_LoadVideo"
+      },
+      "widgets_values": {
+        "video": "control_video.mp4",
+        "force_rate": 0,
+        "custom_width": 0,
+        "custom_height": 0,
+        "frame_load_cap": 81,
+        "skip_first_frames": 0,
+        "select_every_nth": 1,
+        "format": "AnimateDiff",
+        "choose video to upload": "image",
+        "videopreview": {
+          "hidden": false,
+          "paused": false,
+          "params": {}
+        }
+      },
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
+      "id": 17,
+      "type": "Canny",
+      "pos": [
+        -420,
+        1190
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "low_threshold",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "low_threshold"
+          }
+        },
+        {
+          "name": "high_threshold",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "high_threshold"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            14
+          ]
+        }
+      ],
+      "title": "[Mode 2] Motion Edge Extractor (Canny)",
+      "properties": {
+        "Node name for S&R": "Canny"
+      },
+      "widgets_values": [
+        0.1,
+        0.6
+      ],
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
+      "id": 18,
+      "type": "LoadImage",
+      "pos": [
+        -810,
+        1550
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            13,
+            24
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "title": "[Mode 2] Target Character Image",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
+      "id": 19,
+      "type": "Wan22FunControlToVideo",
+      "pos": [
+        -420,
+        1340
+      ],
+      "size": [
+        300,
+        260
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 10
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 11
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 12
+        },
+        {
+          "name": "ref_image",
+          "type": "IMAGE",
+          "link": 13,
+          "shape": 7
+        },
+        {
+          "name": "control_video",
+          "type": "IMAGE",
+          "link": 14,
+          "shape": 7
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "length"
+          }
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            21
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "slot_index": 1,
+          "links": [
+            22
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "slot_index": 2,
+          "links": [
+            23
+          ]
+        }
+      ],
+      "title": "[Mode 2] FunControl Latent Builder",
+      "properties": {
+        "Node name for S&R": "Wan22FunControlToVideo"
+      },
+      "widgets_values": [
+        832,
+        480,
+        81,
+        1
+      ],
+      "color": "#323",
+      "bgcolor": "#435"
+    },
+    {
+      "id": 20,
+      "type": "CLIPTextEncode",
+      "pos": [
+        750,
+        310
+      ],
+      "size": [
+        500,
+        290
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "text"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            10,
+            16
+          ]
+        }
+      ],
+      "title": "Positive Prompt (Motion, Camera & Lighting)",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "A young woman standing in a sunlit botanical courtyard turns gently toward the camera with a warm natural smile, soft breeze moving loose hair strands and linen fabric, smooth handheld cinematic camera push-in, golden hour rim lighting, natural filmic motion"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 21,
+      "type": "CLIPTextEncode",
+      "pos": [
+        750,
+        650
+      ],
+      "size": [
+        500,
+        290
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "text"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            11,
+            17
+          ]
+        }
+      ],
+      "title": "Negative Prompt (Quality & Temporal Stability)",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "low quality, worst quality, blurry, distorted face, extra fingers, mutated hands, bad anatomy, static image, frozen frame, watermark, text, overexposed, jittery, flicker, temporal inconsistency, warping, smearing, oversharpening halos, banding, color shift, compression artifacts"
+      ],
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 22,
+      "type": "Wan22StudioModeSwitch",
+      "pos": [
+        1360,
+        310
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "mode"
+          }
+        },
+        {
+          "name": "ti2v_model",
+          "type": "MODEL",
+          "link": 15,
+          "shape": 7
+        },
+        {
+          "name": "ti2v_positive",
+          "type": "CONDITIONING",
+          "link": 16,
+          "shape": 7
+        },
+        {
+          "name": "ti2v_negative",
+          "type": "CONDITIONING",
+          "link": 17,
+          "shape": 7
+        },
+        {
+          "name": "ti2v_latent",
+          "type": "LATENT",
+          "link": 18,
+          "shape": 7
+        },
+        {
+          "name": "ti2v_ref_image",
+          "type": "IMAGE",
+          "link": 19,
+          "shape": 7
+        },
+        {
+          "name": "fun_model",
+          "type": "MODEL",
+          "link": 20,
+          "shape": 7
+        },
+        {
+          "name": "fun_positive",
+          "type": "CONDITIONING",
+          "link": 21,
+          "shape": 7
+        },
+        {
+          "name": "fun_negative",
+          "type": "CONDITIONING",
+          "link": 22,
+          "shape": 7
+        },
+        {
+          "name": "fun_latent",
+          "type": "LATENT",
+          "link": 23,
+          "shape": 7
+        },
+        {
+          "name": "fun_ref_image",
+          "type": "IMAGE",
+          "link": 24,
+          "shape": 7
+        },
+        {
+          "name": "fun_audio",
+          "type": "AUDIO",
+          "link": 25,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            26
+          ]
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "slot_index": 1,
+          "links": [
+            30
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "slot_index": 2,
+          "links": [
+            31
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "slot_index": 3,
+          "links": [
+            32
+          ]
+        },
+        {
+          "name": "color_ref_image",
+          "type": "IMAGE",
+          "slot_index": 4,
+          "links": [
+            39
+          ]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 5,
+          "links": [
+            37,
+            42,
+            47
+          ]
+        }
+      ],
+      "title": "Unified Mode Switch (Lazy Evaluation)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioModeSwitch"
+      },
+      "widgets_values": [
+        "1: [Standard TI2V] Photo-to-Video / Text-to-Video"
+      ],
+      "color": "#1b3325",
+      "bgcolor": "#2a4d38"
+    },
+    {
+      "id": 23,
+      "type": "Fast Groups Bypasser (rgthree)",
+      "pos": [
+        1740,
+        310
+      ],
+      "size": [
+        320,
+        150
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage Render Switch (Enable Stage 2 & 3 Together)",
+      "properties": {
+        "cnr_id": "rgthree-comfy",
+        "matchColors": "",
+        "matchTitle": "Stage 1|Stage 2|Stage 3",
+        "showNav": true,
+        "showAllGraphs": true,
+        "sort": "position",
+        "customSortAlphabet": "",
+        "toggleRestriction": "default",
+        "Node name for S&R": "Fast Groups Bypasser (rgthree)"
+      },
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 24,
+      "type": "KSampler",
+      "pos": [
+        1360,
+        620
+      ],
+      "size": [
+        700,
+        360
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 29
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 30
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 31
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 32
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "sampler_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        },
+        {
+          "name": "scheduler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            33
+          ]
+        }
+      ],
+      "title": "Wan 2.2 5B KSampler (Base: 20 steps / CFG 5.0 | Fast LoRA: 6-8 / CFG 1.0)",
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        428190512,
+        "fixed",
+        20,
+        5.0,
+        "uni_pc",
+        "simple",
+        1.0
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 25,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        2170,
+        310
+      ],
+      "size": [
+        260,
+        150
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 33
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 34
+        },
+        {
+          "name": "tile_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_size"
+          }
+        },
+        {
+          "name": "overlap",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "overlap"
+          }
+        },
+        {
+          "name": "temporal_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "temporal_size"
+          }
+        },
+        {
+          "name": "temporal_overlap",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "temporal_overlap"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            35
+          ]
+        }
+      ],
+      "title": "Stage 1: Built-in Tiled VAE Decode",
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        256,
+        64,
+        64,
+        8
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 26,
+      "type": "Wan22StudioVRAMCleanup",
+      "pos": [
+        2450,
+        310
+      ],
+      "size": [
+        220,
+        75
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 35,
+          "shape": 7
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            36,
+            38
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "title": "Stage 1 VRAM Cleanup",
+      "properties": {
+        "Node name for S&R": "Wan22StudioVRAMCleanup"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 27,
+      "type": "VHS_VideoCombine",
+      "pos": [
+        2170,
+        520
+      ],
+      "size": [
+        500,
+        330
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 36
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 37,
+          "shape": 7
+        },
+        {
+          "name": "meta_batch",
+          "type": "VHS_BatchManager",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "frame_rate"
+          }
+        },
+        {
+          "name": "loop_count",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "loop_count"
+          }
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "name": "pingpong",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "pingpong"
+          }
+        },
+        {
+          "name": "save_output",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_output"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Filenames",
+          "type": "VHS_FILENAMES",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "title": "Stage 1 Output: 24fps Native Preview",
+      "properties": {
+        "cnr_id": "comfyui-videohelpersuite",
+        "Node name for S&R": "VHS_VideoCombine"
+      },
+      "widgets_values": {
+        "frame_rate": 24,
+        "loop_count": 0,
+        "filename_prefix": "Wan22_Video_Studio/stage1_24fps",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 19,
+        "save_metadata": true,
+        "trim_to_audio": false,
+        "pingpong": false,
+        "save_output": true,
+        "videopreview": {
+          "hidden": false,
+          "paused": false,
+          "params": {}
+        }
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 28,
+      "type": "Wan22StudioColorMatch",
+      "pos": [
+        2780,
+        310
+      ],
+      "size": [
+        260,
+        110
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "image_target",
+          "type": "IMAGE",
+          "link": 38
+        },
+        {
+          "name": "image_ref",
+          "type": "IMAGE",
+          "link": 39,
+          "shape": 7
+        },
+        {
+          "name": "method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "method"
+          }
+        },
+        {
+          "name": "strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "strength"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            40
+          ]
+        }
+      ],
+      "title": "Stage 2: Frame-1 MKL Color Match",
+      "properties": {
+        "Node name for S&R": "Wan22StudioColorMatch"
+      },
+      "widgets_values": [
+        "mkl",
+        0.35
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 29,
+      "type": "RIFE VFI",
+      "pos": [
+        3060,
+        310
+      ],
+      "size": [
+        270,
+        270
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "frames",
+          "type": "IMAGE",
+          "link": 40
+        },
+        {
+          "name": "optional_interpolation_states",
+          "type": "INTERPOLATION_STATES",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ckpt_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "ckpt_name"
+          }
+        },
+        {
+          "name": "clear_cache_after_n_frames",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "clear_cache_after_n_frames"
+          }
+        },
+        {
+          "name": "multiplier",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "multiplier"
+          }
+        },
+        {
+          "name": "fast_mode",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "fast_mode"
+          }
+        },
+        {
+          "name": "ensemble",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "ensemble"
+          }
+        },
+        {
+          "name": "scale_factor",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scale_factor"
+          }
+        },
+        {
+          "name": "dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "dtype"
+          }
+        },
+        {
+          "name": "torch_compile",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "torch_compile"
+          }
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            41,
+            44
+          ]
+        }
+      ],
+      "title": "Stage 2: RIFE 2x Interpolation (48fps)",
+      "properties": {
+        "cnr_id": "comfyui-frame-interpolation",
+        "Node name for S&R": "RIFE VFI"
+      },
+      "widgets_values": [
+        "rife47.pth",
+        10,
+        2,
+        true,
+        true,
+        1,
+        "float32",
+        false,
+        1
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 30,
+      "type": "VHS_VideoCombine",
+      "pos": [
+        2780,
+        620
+      ],
+      "size": [
+        550,
+        330
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 41
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 42,
+          "shape": 7
+        },
+        {
+          "name": "meta_batch",
+          "type": "VHS_BatchManager",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "frame_rate"
+          }
+        },
+        {
+          "name": "loop_count",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "loop_count"
+          }
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "name": "pingpong",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "pingpong"
+          }
+        },
+        {
+          "name": "save_output",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_output"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Filenames",
+          "type": "VHS_FILENAMES",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "title": "Stage 2 Output: 48fps Color-Matched Video",
+      "properties": {
+        "cnr_id": "comfyui-videohelpersuite",
+        "Node name for S&R": "VHS_VideoCombine"
+      },
+      "widgets_values": {
+        "frame_rate": 48,
+        "loop_count": 0,
+        "filename_prefix": "Wan22_Video_Studio/stage2_48fps",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 18,
+        "save_metadata": true,
+        "trim_to_audio": false,
+        "pingpong": false,
+        "save_output": true,
+        "videopreview": {
+          "hidden": false,
+          "paused": false,
+          "params": {}
+        }
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 31,
+      "type": "UpscaleModelLoader",
+      "pos": [
+        3440,
+        310
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "UPSCALE_MODEL",
+          "type": "UPSCALE_MODEL",
+          "slot_index": 0,
+          "links": [
+            43
+          ]
+        }
+      ],
+      "title": "Stage 3: RealESRGAN 2x Loader",
+      "properties": {
+        "Node name for S&R": "UpscaleModelLoader"
+      },
+      "widgets_values": [
+        "RealESRGAN_x2.pth"
+      ],
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 32,
+      "type": "ImageUpscaleWithModel",
+      "pos": [
+        3740,
+        310
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "upscale_model",
+          "type": "UPSCALE_MODEL",
+          "link": 43
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 44
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            45
+          ]
+        }
+      ],
+      "title": "Stage 3: 2x Frame Upscaler",
+      "properties": {
+        "Node name for S&R": "ImageUpscaleWithModel"
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 33,
+      "type": "Wan22StudioVRAMCleanup",
+      "pos": [
+        3740,
+        410
+      ],
+      "size": [
+        260,
+        75
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 45,
+          "shape": 7
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            46
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "title": "Stage 3 VRAM Cleanup",
+      "properties": {
+        "Node name for S&R": "Wan22StudioVRAMCleanup"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 34,
+      "type": "VHS_VideoCombine",
+      "pos": [
+        3440,
+        530
+      ],
+      "size": [
+        560,
+        330
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 46
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 47,
+          "shape": 7
+        },
+        {
+          "name": "meta_batch",
+          "type": "VHS_BatchManager",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "frame_rate"
+          }
+        },
+        {
+          "name": "loop_count",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "loop_count"
+          }
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "name": "pingpong",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "pingpong"
+          }
+        },
+        {
+          "name": "save_output",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_output"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Filenames",
+          "type": "VHS_FILENAMES",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "title": "Stage 3 Output: 2x Upscaled 48fps Master",
+      "properties": {
+        "cnr_id": "comfyui-videohelpersuite",
+        "Node name for S&R": "VHS_VideoCombine"
+      },
+      "widgets_values": {
+        "frame_rate": 48,
+        "loop_count": 0,
+        "filename_prefix": "Wan22_Video_Studio/stage3_2x_48fps_master",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 16,
+        "save_metadata": true,
+        "trim_to_audio": false,
+        "pingpong": false,
+        "save_output": true,
+        "videopreview": {
+          "hidden": false,
+          "paused": false,
+          "params": {}
+        }
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    }
+  ],
+  "links": [
+    [
+      1,
+      6,
+      0,
+      20,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      6,
+      0,
+      21,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      13,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      7,
+      0,
+      15,
+      0,
+      "VAE"
+    ],
+    [
+      5,
+      13,
+      0,
+      15,
+      1,
+      "IMAGE"
+    ],
+    [
+      6,
+      14,
+      0,
+      15,
+      2,
+      "INT"
+    ],
+    [
+      7,
+      14,
+      1,
+      15,
+      3,
+      "INT"
+    ],
+    [
+      8,
+      14,
+      2,
+      15,
+      4,
+      "INT"
+    ],
+    [
+      9,
+      16,
+      0,
+      17,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      20,
+      0,
+      19,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      11,
+      21,
+      0,
+      19,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      12,
+      7,
+      0,
+      19,
+      2,
+      "VAE"
+    ],
+    [
+      13,
+      18,
+      0,
+      19,
+      3,
+      "IMAGE"
+    ],
+    [
+      14,
+      17,
+      0,
+      19,
+      4,
+      "IMAGE"
+    ],
+    [
+      15,
+      8,
+      0,
+      22,
+      1,
+      "MODEL"
+    ],
+    [
+      16,
+      20,
+      0,
+      22,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      17,
+      21,
+      0,
+      22,
+      3,
+      "CONDITIONING"
+    ],
+    [
+      18,
+      15,
+      0,
+      22,
+      4,
+      "LATENT"
+    ],
+    [
+      19,
+      13,
+      0,
+      22,
+      5,
+      "IMAGE"
+    ],
+    [
+      20,
+      9,
+      0,
+      22,
+      6,
+      "MODEL"
+    ],
+    [
+      21,
+      19,
+      0,
+      22,
+      7,
+      "CONDITIONING"
+    ],
+    [
+      22,
+      19,
+      1,
+      22,
+      8,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      19,
+      2,
+      22,
+      9,
+      "LATENT"
+    ],
+    [
+      24,
+      18,
+      0,
+      22,
+      10,
+      "IMAGE"
+    ],
+    [
+      25,
+      16,
+      2,
+      22,
+      11,
+      "AUDIO"
+    ],
+    [
+      26,
+      22,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      27,
+      10,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      28,
+      11,
+      0,
+      12,
+      0,
+      "MODEL"
+    ],
+    [
+      29,
+      12,
+      0,
+      24,
+      0,
+      "MODEL"
+    ],
+    [
+      30,
+      22,
+      1,
+      24,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      31,
+      22,
+      2,
+      24,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      32,
+      22,
+      3,
+      24,
+      3,
+      "LATENT"
+    ],
+    [
+      33,
+      24,
+      0,
+      25,
+      0,
+      "LATENT"
+    ],
+    [
+      34,
+      7,
+      0,
+      25,
+      1,
+      "VAE"
+    ],
+    [
+      35,
+      25,
+      0,
+      26,
+      0,
+      "IMAGE"
+    ],
+    [
+      36,
+      26,
+      0,
+      27,
+      0,
+      "IMAGE"
+    ],
+    [
+      37,
+      22,
+      5,
+      27,
+      1,
+      "AUDIO"
+    ],
+    [
+      38,
+      26,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ],
+    [
+      39,
+      22,
+      4,
+      28,
+      1,
+      "IMAGE"
+    ],
+    [
+      40,
+      28,
+      0,
+      29,
+      0,
+      "IMAGE"
+    ],
+    [
+      41,
+      29,
+      0,
+      30,
+      0,
+      "IMAGE"
+    ],
+    [
+      42,
+      22,
+      5,
+      30,
+      1,
+      "AUDIO"
+    ],
+    [
+      43,
+      31,
+      0,
+      32,
+      0,
+      "UPSCALE_MODEL"
+    ],
+    [
+      44,
+      29,
+      0,
+      32,
+      1,
+      "IMAGE"
+    ],
+    [
+      45,
+      32,
+      0,
+      33,
+      0,
+      "IMAGE"
+    ],
+    [
+      46,
+      33,
+      0,
+      34,
+      0,
+      "IMAGE"
+    ],
+    [
+      47,
+      22,
+      5,
+      34,
+      1,
+      "AUDIO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Zone 1: Wan 2.2 5B Engine & Optional Accelerators",
+      "bounding": [
+        -840,
+        -180,
+        1515,
+        380
+      ],
+      "color": "#2b4c6f",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Zone 3A: [Mode 1] Standard TI2V (Auto-Ratio Photo/Text to Video)",
+      "bounding": [
+        -840,
+        230,
+        750,
+        850
+      ],
+      "color": "#2a4d38",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Zone 3B: [Mode 2] FunControl Motion & Dance Transfer",
+      "bounding": [
+        -840,
+        1110,
+        750,
+        810
+      ],
+      "color": "#7a3f9e",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Zone 2: Shared Prompts (Both Modes)",
+      "bounding": [
+        720,
+        230,
+        560,
+        850
+      ],
+      "color": "#355e45",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Zone 4: Control Tower (Mode Switch, Stage Toggle & Sampler)",
+      "bounding": [
+        1330,
+        230,
+        760,
+        850
+      ],
+      "color": "#3f5159",
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Stage 1: 24fps Native Preview",
+      "bounding": [
+        2140,
+        230,
+        560,
+        850
+      ],
+      "color": "#a1309b",
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Stage 2: Color Match + 48fps RIFE",
+      "bounding": [
+        2750,
+        230,
+        610,
+        850
+      ],
+      "color": "#a1309b",
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Stage 3: 2x RealESRGAN Upscale + 48fps Master",
+      "bounding": [
+        3410,
+        230,
+        620,
+        850
+      ],
+      "color": "#b06634",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        920,
+        420
+      ]
+    },
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": false,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}
