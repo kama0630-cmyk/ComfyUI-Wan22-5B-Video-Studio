@@ -34,6 +34,8 @@ Select **any Wan 2.2 5B model** (`.safetensors` out-of-the-box, or swap `UNETLoa
 * **Mode 1 (`Standard TI2V`)**: Automatically detects portrait, square, or widescreen photo aspect ratios (16px-aligned up to `max_size = 720 / 1024`) and calculates strict Wan 2.2 **`4n + 1`** frame counts — zero center-crop distortion. Unlink `start_image` anytime for pure Text-to-Video.
 * **Mode 2 (`FunControl Motion & Dance Transfer`)**: Switch **Unified Mode Switch** to `2: [FunControl]` to transfer Canny motion skeletons + reference audio onto any target character image. While Mode 1 is active, Mode 2's model loader and reference video consume **0 VRAM and 0s** thanks to ComfyUI lazy evaluation.
 
+> **FunControl Quality Tip (`Canny` vs. `DWPose`):** The built-in `Canny` node also extracts background lines, which can clash with your target character's background if the driving clip has a busy scene. For noticeably cleaner motion transfer, use a clean/simple-background driving video, or swap `Canny` for a human-skeleton preprocessor (`DWPose` / `OpenPose` from `comfyui_controlnet_aux`).
+
 ![Auto-Ratio Portrait TI2V & FunControl Motion Transfer](https://raw.githubusercontent.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/main/assets/showcase_2_autoratio_and_funcontrol.png)
 
 ---

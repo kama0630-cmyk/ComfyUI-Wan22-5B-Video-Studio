@@ -115,6 +115,8 @@ python download_optional_models.py --group all
 2. Load your driving motion video in **Zone 3B → `VHS_LoadVideo`** and target character image in **`[Mode 2] Target Character Image`**.
 3. Switch **Unified Mode Switch** (`Zone 4`) to `2: [FunControl] Motion & Dance Transfer` and click **Queue Prompt**. Reference audio is routed automatically to the output MP4.
 
+> **FunControl Quality Tip (`Canny` vs. `DWPose`):** The built-in `Canny` node also extracts background lines, which can clash with your target character's background if the driving clip has a busy scene. For noticeably cleaner motion transfer, use a clean/simple-background driving video, or swap `Canny` for a human-skeleton preprocessor (`DWPose` / `OpenPose` from `comfyui_controlnet_aux`).
+
 ### D. Verified Timings on Reference Hardware (`RTX 3080 Ti 12GB VRAM`)
 * **Mode 1 Stage 1 (`784×1024` portrait, `73 frames` / 3s @ 24fps, Base 20 steps)**: `179.0s`
 * **Mode 1 Stage 2+3 (`RIFE 48fps` + `RealESRGAN 2x` → `1568×2048`, `145 frames`)**: `+129.1s`
