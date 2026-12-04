@@ -1,6 +1,6 @@
 # Wan 2.2 5B Video Studio — Auto-Ratio TI2V, FunControl Motion Transfer & 3-Stage 2x 48fps Master
 
-> **v1.0.1 Release** — Works on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported). Ships as **one unified workflow (`Wan22_5B_Video_Studio.json`)** with **beginner-friendly sticky-note guides on every Zone**. Mode 2 (`Zone 3B` FunControl) ships **muted by default** and Stage 2/3 & SageAttention ship **bypassed by default** for true **zero missing-file validation errors** on Mode 1 first runs.  
+> **v1.0.2 Release** — Works on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported). Ships as **one unified workflow (`Wan22_5B_Video_Studio.json`)** with **beginner-friendly sticky-note guides on every Zone**. Mode 2 (`Zone 3B` FunControl) ships **muted by default** and Stage 2/3 & SageAttention ship **bypassed by default** for true **zero missing-file validation errors** on Mode 1 first runs.  
 > **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
 
 ![Wan 2.2 5B Video Studio](https://raw.githubusercontent.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/main/assets/banner_wan22_video_studio.png)
@@ -9,7 +9,7 @@
 
 ## Visual Quick-Start (Zero-Error Setup in 3 Clicks)
 
-Select **any Wan 2.2 5B model** (`.safetensors` out-of-the-box, or swap `UNETLoader` for `UnetLoaderGGUF` for GGUF Q4–Q8), install the custom node pack from GitHub, load [`Wan22_5B_Video_Studio.json`](https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/blob/main/workflows/Wan22_5B_Video_Studio.json), and click **Queue Prompt**:
+Select **any Wan 2.2 5B model** (`.safetensors` out-of-the-box, or swap `UNETLoader` for `UnetLoaderGGUF` for GGUF Q4–Q8), install the custom node pack via ComfyUI-Manager / Registry or GitHub, load [`Wan22_5B_Video_Studio.json`](https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/blob/main/workflows/Wan22_5B_Video_Studio.json), and click **Queue Prompt**:
 
 ![Visual Quick-Start Cheat Sheet](https://raw.githubusercontent.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/main/assets/showcase_3_visual_quickstart.png)
 
@@ -42,24 +42,28 @@ Select **any Wan 2.2 5B model** (`.safetensors` out-of-the-box, or swap `UNETLoa
 
 ## Installation
 
+### Option 1 — ComfyUI-Manager / Comfy Registry (1-Click, Recommended)
+* **ComfyUI-Manager**: Search for **`Wan 2.2 5B Video Studio`** (or click **`Install Missing Custom Nodes`** after dropping `Wan22_5B_Video_Studio.json` onto ComfyUI).
+* **Comfy CLI**: `comfy node install wan22-5b-video-studio`
+
+### Option 2 — Manual `git clone`
 1. **Install This Custom Node Pack (Required)**:  
-   * **Easiest (Inside ComfyUI)**: Open **ComfyUI Manager → `Install via Git URL`**, paste `https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio`, and restart ComfyUI.
-   * **Or via Terminal**:
-     ```bash
-     cd ComfyUI/custom_nodes
-     git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
-     cd ComfyUI-Wan22-5B-Video-Studio
-     pip install -r requirements.txt
-     ```
+   https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio
+   ```bash
+   cd ComfyUI/custom_nodes
+   git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
+   cd ComfyUI-Wan22-5B-Video-Studio
+   pip install -r requirements.txt
+   ```
 2. **Community Node Packs (via ComfyUI Manager)**:
    * **Required**: `rgthree-comfy`, `ComfyUI-VideoHelperSuite`
    * **Optional**: `ComfyUI-Frame-Interpolation` (Stage 2 RIFE), `ComfyUI-KJNodes` (SageAttention, bypassed by default), `ComfyUI-GGUF` (only if swapping `UNETLoader` to `UnetLoaderGGUF`)
 
 ---
 
-## Shared Encoders & Optional Upscaler (1-Command Downloader)
+## Shared Encoders & Optional Upscaler (1-Command Downloader on GitHub)
 
-Run the included helper script to fetch shared Wan 2.2 encoders (`umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `wan2.2_vae.safetensors`) or the optional Stage 3 upscaler (`RealESRGAN_x2.pth`):
+Grab `download_optional_models.py` from the GitHub repository to fetch shared Wan 2.2 encoders (`umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `wan2.2_vae.safetensors`) or the optional Stage 3 upscaler (`RealESRGAN_x2.pth`):
 
 ```bash
 python download_optional_models.py --group encoders
