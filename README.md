@@ -43,12 +43,17 @@ An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 
 ## 1. Installation
 
 ### Step 1 — Install This Pack
-* **Option A (Recommended for Beginners — Inside ComfyUI):**  
-  Open **ComfyUI Manager → `Install via Git URL`**, paste the URL below, and restart ComfyUI:
+* **Option A (1-Click via ComfyUI-Manager / Comfy Registry — Recommended):**  
+  Search for **`Wan 2.2 5B Video Studio`** in **ComfyUI-Manager** (or click **`Install Missing Custom Nodes`** after dropping [`workflows/Wan22_5B_Video_Studio.json`](workflows/Wan22_5B_Video_Studio.json) onto ComfyUI), or install via Comfy CLI:
+  ```bash
+  comfy node install wan22-5b-video-studio
+  ```
+* **Option B (Inside ComfyUI Manager → `Install via Git URL`):**  
+  Paste the URL below and restart ComfyUI:
   ```text
   https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio
   ```
-* **Option B (Terminal `git clone`):**
+* **Option C (Terminal `git clone`):**
   ```bash
   cd ComfyUI/custom_nodes
   git clone https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio.git
