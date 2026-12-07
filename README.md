@@ -17,7 +17,6 @@ An integrated, full-spec ComfyUI studio rig and custom node pack for **Wan 2.2 5
 
 1. **`FastWan` 10-Step Core Boost + `WanVideoNAG` + `SageAttention 2` (ON by Default)**
    - Restores **1:1 full-speed studio parity** (`[1-4] FastWan 0.70` + `10 steps / CFG 1.0 / euler / simple` + `[1-7] SageAttention 2` + `[1-9] WanVideoNAG 4.0` + `[1-10] BlehModelPatchFastTerminate`) so negative prompts work at `CFG 1.0` with fast 10-step generation right out of the box.
-   - Replaces Korean-only auto-translation in `[2-5]` with ComfyUI core `PrimitiveStringMultiline` (same canvas slot & geometry) for direct English prompting.
 
 2. **`0.90MP` Area Auto-Ratio (`ImageScaleToTotalPixels`) & `5s` (`121f`) Default**
    - `[2-8] ImageScaleToTotalPixels` (`0.90MP`, `align=32`) + `[2-9] easy int` (`5s`) + `[2-15] MathExpression` (`a * 24 + 1`) scale any portrait, square, or `16:9` photo cleanly to ~720p pixel area (`9:16 → 704×1280`, `1:1 → 960×960`, `16:9 → 1280×736`) with strict `4n + 1` frames (`3s=73f`, `5s=121f`). Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.
