@@ -1,7 +1,7 @@
 [project]
 name = "wan22-5b-video-studio"
-description = "All-in-one ComfyUI custom nodes and unified workflow for Wan 2.2 5B: aspect-ratio auto-sizing (4n+1 frames), lazy Standard TI2V / FunControl mode router, temporal MKL color matching, 3-stage preview-to-2x-48fps polish pipeline, and SageAttention safe fallback."
-version = "1.0.2"
+description = "All-in-one ComfyUI custom nodes and unified V2.0 workflow for Wan 2.2 5B: 0.90MP area auto-ratio (4n+1 frames), lazy Standard TI2V / GPU DWPose FunControl mode router, temporal MKL color lock, optional ReActor+CodeFormer face lock, SeedVR2 3B INT8 2x AI restore, RifleX RoPE 5s+ support, and horizontal 3-column monitor wall."
+version = "2.0.0"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
@@ -18,5 +18,5 @@ Issues = "https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/issues"
 
 [tool.comfy]
 PublisherId = "kama0630"
-DisplayName = "Wan 2.2 5B Video Studio (Auto-Ratio TI2V, FunControl & 3-Stage Polish)"
+DisplayName = "Wan 2.2 5B Video Studio (0.90MP Auto-Ratio, Face Lock, SeedVR2 3B & DWPose FunControl)"
 Icon = ""

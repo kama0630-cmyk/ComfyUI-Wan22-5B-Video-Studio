@@ -18,13 +18,13 @@ LOGGER = logging.getLogger("Wan22VideoStudio")
 
 
 class Wan22StudioAutoSize:
-    """Computes 16-aligned output dimensions preserving input aspect ratio and Wan 2.2 4n+1 frame count."""
+    """Computes aligned output dimensions preserving input aspect ratio and Wan 2.2 4n+1 frame count."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "max_size": ("INT", {"default": 1024, "min": 256, "max": 2048, "step": 16}),
+                "max_size": ("INT", {"default": 0, "min": 0, "max": 2048, "step": 16}),
                 "duration_sec": ("INT", {"default": 5, "min": 1, "max": 10, "step": 1}),
                 "fps": ("INT", {"default": 24, "min": 8, "max": 60, "step": 1}),
                 "fallback_width": ("INT", {"default": 1280, "min": 256, "max": 2048, "step": 16}),
@@ -32,6 +32,8 @@ class Wan22StudioAutoSize:
             },
             "optional": {
                 "image": ("IMAGE",),
+                "target_megapixels": ("FLOAT", {"default": 0.90, "min": 0.0, "max": 2.5, "step": 0.05}),
+                "align_step": ("INT", {"default": 32, "min": 16, "max": 64, "step": 16}),
             },
         }
 
@@ -41,8 +43,11 @@ class Wan22StudioAutoSize:
     CATEGORY = "Wan 2.2 Video Studio"
 
     @staticmethod
-    def _align16(value: float) -> int:
-        return max(64, (int(value) // 16) * 16)
+    def _align_step(value: float, step: int = 16, mode: str = "floor") -> int:
+        step = max(16, int(step))
+        if mode == "round":
+            return max(64, int(round(value / float(step))) * step)
+        return max(64, (int(value) // step) * step)
 
     def compute(
         self,
@@ -52,17 +57,27 @@ class Wan22StudioAutoSize:
         fallback_width: int,
         fallback_height: int,
         image=None,
+        target_megapixels: float = 0.90,
+        align_step: int = 32,
     ):
+        step = max(16, int(align_step))
         if image is not None and hasattr(image, "shape") and len(image.shape) >= 3:
             src_h = int(image.shape[1])
             src_w = int(image.shape[2])
-            longest = max(1, src_w, src_h)
-            scale = min(1.0, float(max_size) / float(longest))
-            width = self._align16(src_w * scale)
-            height = self._align16(src_h * scale)
+            if int(max_size) == 0 and float(target_megapixels) > 0.0:
+                total_px = float(target_megapixels) * 1024.0 * 1024.0
+                scale = (total_px / float(max(1, src_w * src_h))) ** 0.5
+                width = self._align_step(src_w * scale, step=step, mode="round")
+                height = self._align_step(src_h * scale, step=step, mode="round")
+            else:
+                longest = max(1, src_w, src_h)
+                eff_max = int(max_size) if int(max_size) > 0 else 1024
+                scale = min(1.0, float(eff_max) / float(longest))
+                width = self._align_step(src_w * scale, step=16, mode="floor")
+                height = self._align_step(src_h * scale, step=16, mode="floor")
         else:
-            width = self._align16(fallback_width)
-            height = self._align16(fallback_height)
+            width = self._align_step(fallback_width, step=step if int(max_size) == 0 else 16, mode="floor")
+            height = self._align_step(fallback_height, step=step if int(max_size) == 0 else 16, mode="floor")
 
         raw_frames = max(4, int(duration_sec) * int(fps))
         frame_count = max(5, (raw_frames // 4) * 4 + 1)
@@ -117,7 +132,6 @@ class Wan22StudioModeSwitch:
                 "fun_negative",
                 "fun_latent",
                 "fun_ref_image",
-                "fun_audio",
             )
         return [key for key in active_keys if kwargs.get(key) is None]
 

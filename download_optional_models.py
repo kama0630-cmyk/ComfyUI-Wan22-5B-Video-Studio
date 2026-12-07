@@ -2,9 +2,11 @@
 """Optional & shared encoder/utility model downloader for ComfyUI-Wan22-5B-Video-Studio.
 
 Downloads:
-  - encoders : Shared Wan UMT5-XXL FP8 text encoder (umt5_xxl_fp8_e4m3fn_scaled.safetensors)
-               and Wan 2.2 5B VAE (wan2.2_vae.safetensors)
-  - upscaler : Optional Stage 3 2x video upscaler (RealESRGAN_x2.pth)
+  - encoders   : Shared Wan UMT5-XXL FP8 text encoder (umt5_xxl_fp8_e4m3fn_scaled.safetensors)
+                 and Wan 2.2 5B VAE (wan2.2_vae.safetensors)
+  - seedvr2    : Optional Stage 3 SeedVR2 3B INT8 restoration model + dedicated EMA VAE
+  - facerestore: Optional Option D face lock models (inswapper_128.onnx + codeformer-v0.1.0.pth)
+  - upscaler   : Optional 2x fallback upscaler (RealESRGAN_x2.pth)
 
 Zero third-party diffusion checkpoints or LoRAs are bundled or promoted. Pick any
 Wan 2.2 5B TI2V or Fun-Control diffusion model (.safetensors or .gguf) in Zone 1.
@@ -44,13 +46,43 @@ MODELS: list[ModelSpec] = [
         url="https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors",
         description="Wan 2.2 dedicated 5B VAE (Zone 1 VAELoader)",
     ),
-    # Group: upscaler (Optional Stage 3 2x Full-Frame Upscale)
+    # Group: seedvr2 (Optional Stage 3 SeedVR2 3B INT8 2x AI Restore)
+    ModelSpec(
+        key="seedvr2_3b_int8",
+        group="seedvr2",
+        rel_path="diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+        url="https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+        description="SeedVR2 3B INT8 diffusion restoration model (Stage 3 2x AI Restore)",
+    ),
+    ModelSpec(
+        key="seedvr2_vae",
+        group="seedvr2",
+        rel_path="vae/seedvr2_ema_vae_fp16.safetensors",
+        url="https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors",
+        description="SeedVR2 dedicated EMA FP16 VAE (Stage 3)",
+    ),
+    # Group: facerestore (Optional Option D ReActor + CodeFormer Face Lock)
+    ModelSpec(
+        key="codeformer",
+        group="facerestore",
+        rel_path="facerestore_models/codeformer-v0.1.0.pth",
+        url="https://github.com/sczhou/CodeFormer/releases/download/v0.1.0/codeformer.pth",
+        description="CodeFormer face restoration weights (Option D Face Lock)",
+    ),
+    ModelSpec(
+        key="inswapper_128",
+        group="facerestore",
+        rel_path="insightface/inswapper_128.onnx",
+        url="https://huggingface.co/datasets/Gourieff/ReActor/resolve/main/models/inswapper_128.onnx",
+        description="InsightFace inswapper_128 ONNX model (Option D ReActorFaceSwap)",
+    ),
+    # Group: upscaler (Optional 2x Fallback Upscaler)
     ModelSpec(
         key="realesrgan_x2",
         group="upscaler",
         rel_path="upscale_models/RealESRGAN_x2.pth",
         url="https://huggingface.co/ai-forever/Real-ESRGAN/resolve/main/RealESRGAN_x2.pth",
-        description="RealESRGAN 2x upscaler base (Stage 3 2x Master Upscale)",
+        description="RealESRGAN 2x upscaler base (optional fallback upscaler)",
     ),
 ]
 
@@ -60,8 +92,8 @@ SPECIALIZED_NOTE = (
     "    Place any Wan 2.2 5B TI2V (.safetensors in models/diffusion_models/ or .gguf in\n"
     "    models/unet/) and optional Fun-Control 5B checkpoint, then select them in Zone 1.\n"
     "    (Want GGUF Q4-Q8? Swap UNETLoader for UnetLoaderGGUF from ComfyUI-GGUF.)\n"
-    "  - RIFE frame interpolation weights (rife47.pth) auto-download on first run via\n"
-    "    ComfyUI-Frame-Interpolation when Stage 2 is enabled."
+    "  - RIFE frame interpolation weights (rife49.pth / rife47.pth) auto-download on first run via\n"
+    "    ComfyUI-Frame-Interpolation when Stage 2 or Stage 3 is enabled."
 )
 
 
@@ -100,7 +132,7 @@ def download_file(spec: ModelSpec, models_dir: pathlib.Path, force: bool = False
     print(f"[DOWN] {spec.key} -> {dest}")
     print(f"       URL: {spec.url}")
 
-    req = urllib.request.Request(spec.url, headers={"User-Agent": "ComfyUI-Wan22-5B-Video-Studio/1.0"})
+    req = urllib.request.Request(spec.url, headers={"User-Agent": "ComfyUI-Wan22-5B-Video-Studio/2.0"})
     try:
         with urllib.request.urlopen(req, timeout=60) as resp, tmp_path.open("wb") as out_f:
             total = int(resp.headers.get("Content-Length") or 0)
@@ -150,21 +182,25 @@ def interactive_select(models_dir: pathlib.Path, force: bool) -> int:
     print("=== Wan 2.2 5B Video Studio — Shared Encoder & Optional Upscaler Downloader ===")
     print(f"Models directory: {models_dir}\n")
     print("Choose a group to download:")
-    print("  1. encoders  — Shared Wan UMT5-XXL text encoder and Wan 2.2 VAE")
-    print("  2. upscaler  — Optional Stage 3 2x video upscaler (RealESRGAN_x2)")
-    print("  3. all       — Download all 3 models above")
-    print("  4. list      — Show status & URLs only")
+    print("  1. encoders    — Shared Wan UMT5-XXL text encoder and Wan 2.2 VAE")
+    print("  2. seedvr2     — Optional Stage 3 SeedVR2 3B INT8 + EMA VAE")
+    print("  3. facerestore — Optional Option D ReActor (inswapper_128) + CodeFormer")
+    print("  4. upscaler    — Optional 2x RealESRGAN fallback upscaler")
+    print("  5. all         — Download all 7 models above")
+    print("  6. list        — Show status & URLs only")
     print("  0. exit\n")
 
-    choice = input("Enter choice [0-4]: ").strip()
+    choice = input("Enter choice [0-6]: ").strip()
     mapping = {
         "1": "encoders",
-        "2": "upscaler",
-        "3": "all",
+        "2": "seedvr2",
+        "3": "facerestore",
+        "4": "upscaler",
+        "5": "all",
     }
     if choice == "0" or not choice:
         return 0
-    if choice == "4":
+    if choice == "6":
         print_catalog(models_dir)
         return 0
     if choice not in mapping:
@@ -196,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--group",
-        choices=["encoders", "upscaler", "all"],
+        choices=["encoders", "seedvr2", "facerestore", "upscaler", "all"],
         default=None,
         help="Download all models in the specified group.",
     )
