@@ -1,8 +1,8 @@
 {
   "id": "57909402-3ce8-5ce5-8760-a7abd77e9647",
   "revision": 0,
-  "last_node_id": 56,
-  "last_link_id": 81,
+  "last_node_id": 57,
+  "last_link_id": 83,
   "nodes": [
     {
       "id": 1,
@@ -47,7 +47,7 @@
       "title": "Guide 2 — Engine Room, Empty LoRA & Optional Modules",
       "properties": {},
       "widgets_values": [
-        "## Zone 1: Model-Agnostic Engine & Optional Modules\n- **Shared Encoders (One-Time)**: Run `python download_optional_models.py --group encoders` to install `umt5_xxl_fp8_e4m3fn_scaled.safetensors` & `wan2.2_vae.safetensors`.\n- **Zero Bundled Checkpoints or LoRAs**: `Power Lora Loader` ships **100% empty**. Pick any Wan 2.2 5B checkpoint in Zone 3A/3B.\n- **FP32 Precision & 12GB Protection**: `ModelPatchTorchSettings (fp16_accum=False)` + `WanChunkFeedForward (chunks=2)` keep full-body faces stable and prevent OOM.\n- **Optional Switches (All Bypassed by Default)**:\n  - **Option A (`EasyCache + CFGZeroStar*`)**: Speeds up 20-step Base sampling.\n  - **Option B (`RifleX RoPE`, k=6)**: Enable for **5s-10s (121f+)** clips to prevent motion drift/looping.\n  - **Option C (`WanVideoNAG + FETA`)**: Enable when using a **Fast LoRA (CFG 1.0)** so negative prompts stay active + boost subtle motion.\n  - **Option D (`ReActor + CodeFormer`)**: Locks original face identity across Stage 2 & Stage 3 (`download_optional_models.py --group facerestore`)."
+        "## Zone 1: Model-Agnostic Engine & Optional Modules\n- **Shared Encoders (One-Time)**: Run `python download_optional_models.py --group encoders` to install `umt5_xxl_fp8_e4m3fn_scaled.safetensors` & `wan2.2_vae.safetensors`.\n- **Zero Bundled Checkpoints or LoRAs**: `Power Lora Loader` ships **100% empty**. Pick any Wan 2.2 5B checkpoint in Zone 3A/3B.\n- **FP32 Precision & 12GB Protection**: `ModelPatchTorchSettings (fp16_accum=False)` + `WanChunkFeedForward (chunks=2)` keep full-body faces stable and prevent OOM.\n- **Optional Switches (All Bypassed by Default)**:\n  - **Option A (`EasyCache + CFGZeroStar*`)**: Speeds up 20-step Base sampling.\n  - **Option B (`RifleX RoPE`, k=6)**: Enable for **5s-10s (121f+)** clips to prevent motion drift/looping.\n  - **Option C (`WanVideoNAG + FETA`)**: Enable when using a **Fast LoRA (CFG 1.0)** so negative prompts stay active + boost subtle motion.\n  - **Option D (`ReActor + CodeFormer + SmartFaceBlend`)**: Locks original face identity across Stage 2 & Stage 3 (`download_optional_models.py --group facerestore`). Built-in `Wan22StudioSmartFaceBlend` automatically fades ReActor off on side head turns (`Yaw/Pitch`), eye blinks (`EAR`), and hair occlusion to prevent ghosting."
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -95,7 +95,7 @@
       "title": "Guide 4 — Horizontal 3-Column Monitor Wall (Stage 1 & Stage 2)",
       "properties": {},
       "widgets_values": [
-        "## Zone 3: Horizontal 3-Column Monitor Wall (Zero Preview Overlap)\n- **Stage 1, Stage 2, and Stage 3 sit side-by-side in 3 columns** with every `VHS_VideoCombine` anchored at the bottom of its column so tall portrait video previews never cover neighboring nodes.\n- **Column 1 — Stage 1 (`24fps` Native Preview, Default ON)**: Built-in `VAEDecodeTiled` + `Wan22StudioVRAMCleanup` -> fast `24fps` MP4 draft.\n- **Column 2 — Stage 2 (`48fps` Color & Face Lock, Default Bypassed)**: `Wan22StudioColorMatch` (MKL frame-1 skin-tone lock) -> `[Option D]` `ReActor + CodeFormer` (if enabled) -> `RIFE 4.9` (`2x -> 48fps` true 1.0x speed).\n- **Tip**: On RTX 30/40/50 GPUs, changing `RIFE VFI` `dtype` from `float32` to `float16` cuts interpolation time roughly in half."
+        "## Zone 3: Horizontal 3-Column Monitor Wall (Zero Preview Overlap)\n- **Stage 1, Stage 2, and Stage 3 sit side-by-side in 3 columns** with every `VHS_VideoCombine` anchored at the bottom of its column so tall portrait video previews never cover neighboring nodes.\n- **Column 1 — Stage 1 (`24fps` Native Preview, Default ON)**: Built-in `VAEDecodeTiled` + `Wan22StudioVRAMCleanup` -> fast `24fps` MP4 draft.\n- **Column 2 — Stage 2 (`48fps` Color & Face Lock, Default Bypassed)**: `Wan22StudioColorMatch` (MKL frame-1 skin-tone lock) -> `[Option D]` `ReActor + SmartFaceBlend` (if enabled) -> `RIFE 4.9` (`2x -> 48fps` true 1.0x speed).\n- **Tip**: On RTX 30/40/50 GPUs, changing `RIFE VFI` `dtype` from `float32` to `float16` cuts interpolation time roughly in half."
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -2013,8 +2013,8 @@
           "slot_index": 5,
           "links": [
             53,
-            60,
-            81
+            62,
+            83
           ]
         }
       ],
@@ -2421,7 +2421,8 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            56
+            56,
+            59
           ]
         }
       ],
@@ -2569,8 +2570,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            58,
-            61
+            58
           ]
         },
         {
@@ -2603,6 +2603,116 @@
     },
     {
       "id": 40,
+      "type": "Wan22StudioSmartFaceBlend",
+      "pos": [
+        830,
+        1680
+      ],
+      "size": [
+        1030,
+        220
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "swapped_images",
+          "type": "IMAGE",
+          "link": 58
+        },
+        {
+          "name": "original_images",
+          "type": "IMAGE",
+          "link": 59,
+          "shape": 7
+        },
+        {
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "enabled"
+          }
+        },
+        {
+          "name": "max_yaw",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "max_yaw"
+          }
+        },
+        {
+          "name": "max_pitch",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "max_pitch"
+          }
+        },
+        {
+          "name": "max_roll",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "max_roll"
+          }
+        },
+        {
+          "name": "blink_ear_min",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "blink_ear_min"
+          }
+        },
+        {
+          "name": "min_det_score",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "min_det_score"
+          }
+        },
+        {
+          "name": "temporal_smooth",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "temporal_smooth"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            60,
+            63
+          ]
+        }
+      ],
+      "title": "[D-2] Smart Face Blend (Pose & Blink Anti-Ghosting)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioSmartFaceBlend"
+      },
+      "widgets_values": [
+        true,
+        38.0,
+        38.0,
+        85.0,
+        0.21,
+        0.68,
+        1.5
+      ],
+      "color": "#3f2d42",
+      "bgcolor": "#593d5e"
+    },
+    {
+      "id": 41,
       "type": "VHS_VideoCombine",
       "pos": [
         1970,
@@ -2613,7 +2723,7 @@
         440
       ],
       "flags": {},
-      "order": 39,
+      "order": 40,
       "mode": 0,
       "inputs": [
         {
@@ -2757,7 +2867,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 41,
+      "id": 42,
       "type": "RIFE VFI",
       "pos": [
         2650,
@@ -2768,13 +2878,13 @@
         290
       ],
       "flags": {},
-      "order": 40,
+      "order": 41,
       "mode": 4,
       "inputs": [
         {
           "name": "frames",
           "type": "IMAGE",
-          "link": 58
+          "link": 60
         },
         {
           "name": "optional_interpolation_states",
@@ -2861,7 +2971,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            59
+            61
           ]
         }
       ],
@@ -2885,7 +2995,7 @@
       "bgcolor": "#353"
     },
     {
-      "id": 42,
+      "id": 43,
       "type": "VHS_VideoCombine",
       "pos": [
         2650,
@@ -2896,18 +3006,18 @@
         440
       ],
       "flags": {},
-      "order": 41,
+      "order": 42,
       "mode": 4,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 59
+          "link": 61
         },
         {
           "name": "audio",
           "type": "AUDIO",
-          "link": 60,
+          "link": 62,
           "shape": 7
         },
         {
@@ -3040,7 +3150,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 43,
+      "id": 44,
       "type": "UNETLoader",
       "pos": [
         3390,
@@ -3051,7 +3161,7 @@
         90
       ],
       "flags": {},
-      "order": 42,
+      "order": 43,
       "mode": 4,
       "inputs": [
         {
@@ -3077,8 +3187,8 @@
           "type": "MODEL",
           "slot_index": 0,
           "links": [
-            67,
-            69
+            69,
+            71
           ]
         }
       ],
@@ -3094,7 +3204,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 44,
+      "id": 45,
       "type": "VAELoader",
       "pos": [
         3860,
@@ -3105,7 +3215,7 @@
         70
       ],
       "flags": {},
-      "order": 43,
+      "order": 44,
       "mode": 4,
       "inputs": [
         {
@@ -3123,8 +3233,8 @@
           "type": "VAE",
           "slot_index": 0,
           "links": [
-            65,
-            76
+            67,
+            78
           ]
         }
       ],
@@ -3139,7 +3249,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 45,
+      "id": 46,
       "type": "Wan22StudioVRAMCleanup",
       "pos": [
         3390,
@@ -3150,13 +3260,13 @@
         80
       ],
       "flags": {},
-      "order": 44,
+      "order": 45,
       "mode": 4,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 61,
+          "link": 63,
           "shape": 7
         },
         {
@@ -3172,7 +3282,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            62
+            64
           ]
         },
         {
@@ -3190,7 +3300,7 @@
       "bgcolor": "#3f5159"
     },
     {
-      "id": 46,
+      "id": 47,
       "type": "ImageScaleBy",
       "pos": [
         3860,
@@ -3201,13 +3311,13 @@
         100
       ],
       "flags": {},
-      "order": 45,
+      "order": 46,
       "mode": 4,
       "inputs": [
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 62
+          "link": 64
         },
         {
           "name": "upscale_method",
@@ -3232,8 +3342,8 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            63,
-            78
+            65,
+            80
           ]
         }
       ],
@@ -3249,7 +3359,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 47,
+      "id": 48,
       "type": "SeedVR2Preprocess",
       "pos": [
         3390,
@@ -3260,13 +3370,13 @@
         60
       ],
       "flags": {},
-      "order": 46,
+      "order": 47,
       "mode": 4,
       "inputs": [
         {
           "name": "resized_images",
           "type": "IMAGE",
-          "link": 63
+          "link": 65
         }
       ],
       "outputs": [
@@ -3275,7 +3385,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            64
+            66
           ]
         }
       ],
@@ -3287,7 +3397,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 48,
+      "id": 49,
       "type": "VAEEncodeTiled",
       "pos": [
         3860,
@@ -3298,18 +3408,18 @@
         160
       ],
       "flags": {},
-      "order": 47,
+      "order": 48,
       "mode": 4,
       "inputs": [
         {
           "name": "pixels",
           "type": "IMAGE",
-          "link": 64
+          "link": 66
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 65
+          "link": 67
         },
         {
           "name": "tile_size",
@@ -3350,7 +3460,7 @@
           "type": "LATENT",
           "slot_index": 0,
           "links": [
-            66
+            68
           ]
         }
       ],
@@ -3368,7 +3478,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 49,
+      "id": 50,
       "type": "SeedVR2TemporalChunk",
       "pos": [
         3390,
@@ -3379,13 +3489,13 @@
         100
       ],
       "flags": {},
-      "order": 48,
+      "order": 49,
       "mode": 4,
       "inputs": [
         {
           "name": "latent",
           "type": "LATENT",
-          "link": 66
+          "link": 68
         },
         {
           "name": "temporal_overlap",
@@ -3410,8 +3520,8 @@
           "type": "LATENT",
           "slot_index": 0,
           "links": [
-            68,
-            72
+            70,
+            74
           ]
         },
         {
@@ -3419,7 +3529,7 @@
           "type": "INT",
           "slot_index": 1,
           "links": [
-            74
+            76
           ]
         }
       ],
@@ -3435,7 +3545,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 50,
+      "id": 51,
       "type": "SeedVR2Conditioning",
       "pos": [
         3860,
@@ -3444,57 +3554,6 @@
       "size": [
         450,
         80
-      ],
-      "flags": {},
-      "order": 49,
-      "mode": 4,
-      "inputs": [
-        {
-          "name": "model",
-          "type": "MODEL",
-          "link": 67
-        },
-        {
-          "name": "vae_conditioning",
-          "type": "LATENT",
-          "link": 68
-        }
-      ],
-      "outputs": [
-        {
-          "name": "positive",
-          "type": "CONDITIONING",
-          "slot_index": 0,
-          "links": [
-            70
-          ]
-        },
-        {
-          "name": "negative",
-          "type": "CONDITIONING",
-          "slot_index": 1,
-          "links": [
-            71
-          ]
-        }
-      ],
-      "title": "[3-11] SeedVR2 Conditioning",
-      "properties": {
-        "Node name for S&R": "SeedVR2Conditioning"
-      },
-      "color": "#322",
-      "bgcolor": "#533"
-    },
-    {
-      "id": 51,
-      "type": "KSampler",
-      "pos": [
-        3390,
-        660
-      ],
-      "size": [
-        440,
-        260
       ],
       "flags": {},
       "order": 50,
@@ -3506,19 +3565,70 @@
           "link": 69
         },
         {
+          "name": "vae_conditioning",
+          "type": "LATENT",
+          "link": 70
+        }
+      ],
+      "outputs": [
+        {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 70
+          "slot_index": 0,
+          "links": [
+            72
+          ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
+          "slot_index": 1,
+          "links": [
+            73
+          ]
+        }
+      ],
+      "title": "[3-11] SeedVR2 Conditioning",
+      "properties": {
+        "Node name for S&R": "SeedVR2Conditioning"
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 52,
+      "type": "KSampler",
+      "pos": [
+        3390,
+        660
+      ],
+      "size": [
+        440,
+        260
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
           "link": 71
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 72
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 73
         },
         {
           "name": "latent_image",
           "type": "LATENT",
-          "link": 72
+          "link": 74
         },
         {
           "name": "seed",
@@ -3575,7 +3685,7 @@
           "type": "LATENT",
           "slot_index": 0,
           "links": [
-            73
+            75
           ]
         }
       ],
@@ -3596,7 +3706,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 52,
+      "id": 53,
       "type": "SeedVR2TemporalMerge",
       "pos": [
         3860,
@@ -3607,18 +3717,18 @@
         80
       ],
       "flags": {},
-      "order": 51,
+      "order": 52,
       "mode": 4,
       "inputs": [
         {
           "name": "latents",
           "type": "LATENT",
-          "link": 73
+          "link": 75
         },
         {
           "name": "temporal_overlap",
           "type": "INT",
-          "link": 74
+          "link": 76
         }
       ],
       "outputs": [
@@ -3627,7 +3737,7 @@
           "type": "LATENT",
           "slot_index": 0,
           "links": [
-            75
+            77
           ]
         }
       ],
@@ -3639,7 +3749,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 53,
+      "id": 54,
       "type": "VAEDecodeTiled",
       "pos": [
         3860,
@@ -3650,18 +3760,18 @@
         160
       ],
       "flags": {},
-      "order": 52,
+      "order": 53,
       "mode": 4,
       "inputs": [
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 75
+          "link": 77
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 76
+          "link": 78
         },
         {
           "name": "tile_size",
@@ -3702,7 +3812,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            77
+            79
           ]
         }
       ],
@@ -3720,7 +3830,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 54,
+      "id": 55,
       "type": "SeedVR2PostProcessing",
       "pos": [
         3390,
@@ -3731,18 +3841,18 @@
         100
       ],
       "flags": {},
-      "order": 53,
+      "order": 54,
       "mode": 4,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 77
+          "link": 79
         },
         {
           "name": "original_resized_images",
           "type": "IMAGE",
-          "link": 78
+          "link": 80
         },
         {
           "name": "color_correction_method",
@@ -3759,7 +3869,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            79
+            81
           ]
         }
       ],
@@ -3774,7 +3884,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 55,
+      "id": 56,
       "type": "RIFE VFI",
       "pos": [
         3860,
@@ -3785,13 +3895,13 @@
         260
       ],
       "flags": {},
-      "order": 54,
+      "order": 55,
       "mode": 4,
       "inputs": [
         {
           "name": "frames",
           "type": "IMAGE",
-          "link": 79
+          "link": 81
         },
         {
           "name": "optional_interpolation_states",
@@ -3878,7 +3988,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            80
+            82
           ]
         }
       ],
@@ -3902,7 +4012,7 @@
       "bgcolor": "#533"
     },
     {
-      "id": 56,
+      "id": 57,
       "type": "VHS_VideoCombine",
       "pos": [
         3390,
@@ -3913,18 +4023,18 @@
         440
       ],
       "flags": {},
-      "order": 55,
+      "order": 56,
       "mode": 4,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 80
+          "link": 82
         },
         {
           "name": "audio",
           "type": "AUDIO",
-          "link": 81,
+          "link": 83,
           "shape": 7
         },
         {
@@ -4470,7 +4580,7 @@
       52,
       37,
       0,
-      40,
+      41,
       0,
       "IMAGE"
     ],
@@ -4478,7 +4588,7 @@
       53,
       32,
       5,
-      40,
+      41,
       1,
       "AUDIO"
     ],
@@ -4518,65 +4628,65 @@
       58,
       39,
       0,
-      41,
+      40,
       0,
       "IMAGE"
     ],
     [
       59,
-      41,
+      38,
+      0,
+      40,
+      1,
+      "IMAGE"
+    ],
+    [
+      60,
+      40,
       0,
       42,
       0,
       "IMAGE"
     ],
     [
-      60,
-      32,
-      5,
-      42,
-      1,
-      "AUDIO"
-    ],
-    [
       61,
-      39,
+      42,
       0,
-      45,
+      43,
       0,
       "IMAGE"
     ],
     [
       62,
-      45,
-      0,
-      46,
-      0,
-      "IMAGE"
+      32,
+      5,
+      43,
+      1,
+      "AUDIO"
     ],
     [
       63,
-      46,
+      40,
       0,
-      47,
+      46,
       0,
       "IMAGE"
     ],
     [
       64,
-      47,
+      46,
       0,
-      48,
+      47,
       0,
       "IMAGE"
     ],
     [
       65,
-      44,
+      47,
       0,
       48,
-      1,
-      "VAE"
+      0,
+      "IMAGE"
     ],
     [
       66,
@@ -4584,27 +4694,27 @@
       0,
       49,
       0,
-      "LATENT"
+      "IMAGE"
     ],
     [
       67,
-      43,
+      45,
       0,
-      50,
-      0,
-      "MODEL"
+      49,
+      1,
+      "VAE"
     ],
     [
       68,
       49,
       0,
       50,
-      1,
+      0,
       "LATENT"
     ],
     [
       69,
-      43,
+      44,
       0,
       51,
       0,
@@ -4616,39 +4726,39 @@
       0,
       51,
       1,
-      "CONDITIONING"
+      "LATENT"
     ],
     [
       71,
-      50,
-      1,
-      51,
-      2,
-      "CONDITIONING"
+      44,
+      0,
+      52,
+      0,
+      "MODEL"
     ],
     [
       72,
-      49,
-      0,
       51,
-      3,
-      "LATENT"
+      0,
+      52,
+      1,
+      "CONDITIONING"
     ],
     [
       73,
       51,
-      0,
+      1,
       52,
-      0,
-      "LATENT"
+      2,
+      "CONDITIONING"
     ],
     [
       74,
-      49,
-      1,
+      50,
+      0,
       52,
-      1,
-      "INT"
+      3,
+      "LATENT"
     ],
     [
       75,
@@ -4660,11 +4770,11 @@
     ],
     [
       76,
-      44,
-      0,
+      50,
+      1,
       53,
       1,
-      "VAE"
+      "INT"
     ],
     [
       77,
@@ -4672,15 +4782,15 @@
       0,
       54,
       0,
-      "IMAGE"
+      "LATENT"
     ],
     [
       78,
-      46,
+      45,
       0,
       54,
       1,
-      "IMAGE"
+      "VAE"
     ],
     [
       79,
@@ -4692,6 +4802,14 @@
     ],
     [
       80,
+      47,
+      0,
+      55,
+      1,
+      "IMAGE"
+    ],
+    [
+      81,
       55,
       0,
       56,
@@ -4699,10 +4817,18 @@
       "IMAGE"
     ],
     [
-      81,
+      82,
+      56,
+      0,
+      57,
+      0,
+      "IMAGE"
+    ],
+    [
+      83,
       32,
       5,
-      56,
+      57,
       1,
       "AUDIO"
     ]
@@ -4782,12 +4908,12 @@
     },
     {
       "id": 7,
-      "title": "Option D: Face Identity Lock (ReActor + CodeFormer)",
+      "title": "Option D: Face Identity Lock (ReActor + SmartFaceBlend)",
       "bounding": [
         800,
         1280,
         1080,
-        390
+        650
       ],
       "color": "#7d4587",
       "flags": {}

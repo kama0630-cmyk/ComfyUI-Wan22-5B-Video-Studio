@@ -2,7 +2,7 @@
 
 ![Wan 2.2 5B Video Studio V2.0](assets/banner_wan22_video_studio.png)
 
-An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 2.2 5B** in a **single unified V2.0 workflow** ([`workflows/Wan22_Video_Studio_v2.0.json`](workflows/Wan22_Video_Studio_v2.0.json)) — combining **`0.90MP` Area Auto-Ratio TI2V (Portrait / Square / 16:9 Widescreen)**, **Lazy FunControl Motion Transfer with PyTorch GPU DWPose (`~18.2ms/frame`) & Silent-Safe Audio**, **Optional `ReActor + CodeFormer` Face Identity Lock**, **Stage 3 `SeedVR2 3B INT8 2x` Temporal AI Restoration**, **`RifleX RoPE` 5s+ Motion Extension**, and a **Horizontal 3-Column Monitor Wall** where previews never overlap controls.
+An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 2.2 5B** in a **single unified V2.0 workflow** ([`workflows/Wan22_Video_Studio_v2.0.json`](workflows/Wan22_Video_Studio_v2.0.json)) — combining **`0.90MP` Area Auto-Ratio TI2V (Portrait / Square / 16:9 Widescreen)**, **Lazy FunControl Motion Transfer with PyTorch GPU DWPose (`~18.2ms/frame`) & Silent-Safe Audio**, **Optional `ReActor + CodeFormer + SmartFaceBlend` Anti-Ghosting Face Identity Lock**, **Stage 3 `SeedVR2 3B INT8 2x` Temporal AI Restoration**, **`RifleX RoPE` 5s+ Motion Extension**, and a **Horizontal 3-Column Monitor Wall** where previews never overlap controls.
 
 > **Hardware Compatibility:** Runs on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported; lower `target_megapixels` to `0.50` on 8GB cards). Mode 2 (`FunControl`), Options A–D (`EasyCache`, `RifleX RoPE`, `NAG+FETA`, `ReActor`), Stage 2/3, and `SageAttention` ship **muted/bypassed by default** so first-time runs start cleanly with **zero missing-file validation errors**.  
 > **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
@@ -19,8 +19,9 @@ An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 
    - With `max_size = 0` and `target_megapixels = 0.90` (`align_step = 32`), any input aspect ratio automatically scales to a consistent ~720p pixel area (`1440×2160 → 800×1184`, `16:9 → 1280×736`, `4:3 → 1088×864`, `1:1 → 960×960`) while rounding `duration_sec × fps` to Wan 2.2's strict **`4n + 1`** frame count (`2s=49f`, `3s=73f`, `5s=121f`).
    - Still supports v1.0 longest-edge mode anytime by setting `max_size > 0`, or pure Text-to-Video by unlinking `start_image` on `[M1-3] Wan22ImageToVideoLatent`.
 
-2. **Optional Face Identity Lock (`Option D: ReActor + CodeFormer`)**
+2. **Optional Face Identity Lock + Anti-Ghosting (`Option D: ReActor + SmartFaceBlend`, updated in `v2.0.1`)**
    - Small full-body faces naturally lose facial fidelity in native 5B latent space. Toggle **`Option D`** ON inside **`[2-3] Optional Modules`** to lock facial identity across every frame at `24fps` (`inswapper_128.onnx` + `codeformer-v0.1.0.pth`) *before* RIFE `48fps` interpolation or Stage 3 `SeedVR2` upscaling.
+   - **Built-in `Wan22StudioSmartFaceBlend` (`v2.0.1`)**: Evaluates per-frame 3D head pose (`Yaw/Pitch/Roll`), eye-blink (`EAR`), and detection confidence against the original decoded frames with temporal Gaussian smoothing (`CPUExecutionProvider`, `stride=2` isolated from `ReActor`'s DirectML cache; reuses existing `buffalo_l` with zero extra downloads). Automatically fades ReActor smoothly back to the native frame during sharp head turns, eye blinks, or hair occlusion so face ghosting never appears.
    - Bypassed by default so users without `ComfyUI-ReActor` encounter zero errors on first launch.
 
 3. **Stage 3 Upgrade: `SeedVR2 3B INT8` 2x Temporal AI Restoration (`48fps`)**
@@ -139,10 +140,10 @@ python download_optional_models.py --group all
 ### D. Verified Timings on Reference Hardware (`RTX 3080 Ti 12GB VRAM`)
 * **Public V2.0 Mode 1 E2E (`16:9 1280×736`, Base 20 steps, 1s `25f` → Stage 2 `48fps` `49f`)**: `70.3s`
 * **Mode 1 Full-Body Portrait (`800×1184`, Fast 10 steps, `2s` `49f → 97f @ 48fps`, Option D Face Lock)**: `81.3s` (Base) / `+43.0s` (cached ReActor compare) / `402.6s` (Stage 3 `SeedVR2 3B 2x → 1600×2368 @ 48fps`)
-* **Mode 1 Wide `16:9` + `SeedVR2 3B 2x` (`1280×736 → 2560×1472 @ 48fps`, `97f`)**: `535.4s` (0 OOM)
-* **Mode 1 Wide `4:3` + `SeedVR2 3B 2x` (`1088×864 → 2176×1728 @ 48fps`, `97f`)**: `540.3s` (0 OOM)
-* **Mode 1 `RifleX RoPE` 5s Long Clip (`1088×864 @ 48fps`, `241f`)**: `271.7s` (0 OOM, zero drift)
-* **Mode 2 `DWPreprocessor` PyTorch GPU (`yolox_l.torchscript.pt`, `73f`)**: `20.1s` total (`~18.2ms/frame` bbox vs `~4,150ms/frame` CPU OpenCV DNN)
+* **Mode 1 Wide `16:9` + `SeedVR2 3B 2x` (`1280×736 → 2560×1472 @ 48fps`, `97f`, Option D + SmartFaceBlend)**: `518.3s` (0 OOM)
+* **Mode 1 Wide `4:3` + `SeedVR2 3B 2x` (`1088×864 → 2176×1728 @ 48fps`, `97f`, Option D + SmartFaceBlend)**: `524.1s` (0 OOM)
+* **Mode 1 `RifleX RoPE` 5s Long Clip (`1088×864 @ 48fps`, `241f`, Option D + SmartFaceBlend)**: `272.5s` (0 OOM, zero drift)
+* **Mode 2 FunControl Wave + `DWPreprocessor` PyTorch GPU (`800×1184 @ 48fps`, `145f`, Option D + SmartFaceBlend)**: `171.4s` E2E (`DWPreprocessor` `yolox_l.torchscript.pt` `73f` in `20.1s`, `~18.2ms/frame` bbox vs `~4,150ms/frame` CPU OpenCV DNN)
 
 ---
 
