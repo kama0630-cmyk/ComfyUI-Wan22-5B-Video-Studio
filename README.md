@@ -1,10 +1,10 @@
 # ComfyUI-Wan22-5B-Video-Studio
 
-![Wan 2.2 5B Video Studio V2.0](assets/banner_wan22_video_studio.png)
+![Wan 2.2 5B Video Studio V2.1](assets/banner_wan22_video_studio.png)
 
-An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 2.2 5B** in a **single unified V2.0 workflow** ([`workflows/Wan22_Video_Studio_v2.0.json`](workflows/Wan22_Video_Studio_v2.0.json)) — combining **`0.90MP` Area Auto-Ratio TI2V (Portrait / Square / 16:9 Widescreen)**, **Lazy FunControl Motion Transfer with PyTorch GPU DWPose (`~18.2ms/frame`) & Silent-Safe Audio**, **Optional `ReActor + CodeFormer + SmartFaceBlend` Anti-Ghosting Face Identity Lock**, **Stage 3 `SeedVR2 3B INT8 2x` Temporal AI Restoration**, **`RifleX RoPE` 5s+ Motion Extension**, and a **Horizontal 3-Column Monitor Wall** where previews never overlap controls.
+An integrated, full-spec ComfyUI studio rig and custom node pack for **Wan 2.2 5B** in a **single unified V2.1.0 workflow** ([`workflows/Wan22_Video_Studio_v2.1.json`](workflows/Wan22_Video_Studio_v2.1.json)) — **1:1 layout and full-speed default parity** with our production studio rig: **`FastWan 10-step` + `WanVideoNAG` + `SageAttention 2`**, **`0.90MP` Area Auto-Ratio (5s / 121f default, Portrait / Square / 16:9 Widescreen)**, **Instant `TAEW` Stage 1 Preview + Full VAE / MKL Color Match / `ReActor + CodeFormer + SmartFaceBlend` / `RIFE 4.9 48fps` Stage 2 (ON by default)**, **Mode 2 FunControl Motion Transfer (`GGUF Q8_0` + PyTorch GPU `DWPose ~18.2ms/frame` + Silent-Safe Audio)**, **Stage 3 `SeedVR2 3B INT8 2x` Temporal AI Restoration**, **`RifleX RoPE` 6s+ Motion Extension**, and a **Horizontal 3-Column Monitor Wall** where previews never overlap controls.
 
-> **Hardware Compatibility:** Runs on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported; lower `target_megapixels` to `0.50` on 8GB cards). Mode 2 (`FunControl`), Options A–D (`EasyCache`, `RifleX RoPE`, `NAG+FETA`, `ReActor`), Stage 2/3, and `SageAttention` ship **muted/bypassed by default** so first-time runs start cleanly with **zero missing-file validation errors**.  
+> **Hardware Compatibility:** Runs on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported; lower `target_megapixels` in `[2-8]` to `0.50` on 8GB cards). Mode 2 (`FunControl` GGUF Q8_0), Options A/B/C (`EasyCache`, `RifleX RoPE`, `FETA`), and Stage 3 (`SeedVR2 3B INT8 2x`) ship **muted/bypassed by default**, while **Stage 1 (`24fps TAEW Preview`)**, **Stage 2 (`48fps Full VAE + MKL`)**, and **Option D (`ReActor + CodeFormer + SmartFaceBlend`)** start **enabled**.  
 > **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
 
 ## Visual Quick-Start (Zero-Error Setup in 3 Clicks)
@@ -13,28 +13,27 @@ An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 
 
 ---
 
-## What's New in V2.0
+## What's New in V2.1.0 (Full-Spec 1:1 Studio Master)
 
-1. **`0.90MP` Area Auto-Ratio & `4n+1` Frame Calculator (`Wan22StudioAutoSize`)**
-   - With `max_size = 0` and `target_megapixels = 0.90` (`align_step = 32`), any input aspect ratio automatically scales to a consistent ~720p pixel area (`1440×2160 → 800×1184`, `16:9 → 1280×736`, `4:3 → 1088×864`, `1:1 → 960×960`) while rounding `duration_sec × fps` to Wan 2.2's strict **`4n + 1`** frame count (`2s=49f`, `3s=73f`, `5s=121f`).
-   - Still supports v1.0 longest-edge mode anytime by setting `max_size > 0`, or pure Text-to-Video by unlinking `start_image` on `[M1-3] Wan22ImageToVideoLatent`.
+1. **`FastWan` 10-Step Core Boost + `WanVideoNAG` + `SageAttention 2` (ON by Default)**
+   - Restores **1:1 full-speed studio parity** (`[1-4] FastWan 0.70` + `10 steps / CFG 1.0 / euler / simple` + `[1-7] SageAttention 2` + `[1-9] WanVideoNAG 4.0` + `[1-10] BlehModelPatchFastTerminate`) so negative prompts work at `CFG 1.0` with fast 10-step generation right out of the box.
+   - Replaces Korean-only auto-translation in `[2-5]` with ComfyUI core `PrimitiveStringMultiline` (same canvas slot & geometry) for direct English prompting.
 
-2. **Optional Face Identity Lock + Anti-Ghosting (`Option D: ReActor + SmartFaceBlend`, updated in `v2.0.1`)**
-   - Small full-body faces naturally lose facial fidelity in native 5B latent space. Toggle **`Option D`** ON inside **`[2-3] Optional Modules`** to lock facial identity across every frame at `24fps` (`inswapper_128.onnx` + `codeformer-v0.1.0.pth`) *before* RIFE `48fps` interpolation or Stage 3 `SeedVR2` upscaling.
-   - **Built-in `Wan22StudioSmartFaceBlend` (`v2.0.1`)**: Evaluates per-frame 3D head pose (`Yaw/Pitch/Roll`), eye-blink (`EAR`), and detection confidence against the original decoded frames with temporal Gaussian smoothing (`CPUExecutionProvider`, `stride=2` isolated from `ReActor`'s DirectML cache; reuses existing `buffalo_l` with zero extra downloads). Automatically fades ReActor smoothly back to the native frame during sharp head turns, eye blinks, or hair occlusion so face ghosting never appears.
-   - Bypassed by default so users without `ComfyUI-ReActor` encounter zero errors on first launch.
+2. **`0.90MP` Area Auto-Ratio (`ImageScaleToTotalPixels`) & `5s` (`121f`) Default**
+   - `[2-8] ImageScaleToTotalPixels` (`0.90MP`, `align=32`) + `[2-9] easy int` (`5s`) + `[2-15] MathExpression` (`a * 24 + 1`) scale any portrait, square, or `16:9` photo cleanly to ~720p pixel area (`9:16 → 704×1280`, `1:1 → 960×960`, `16:9 → 1280×736`) with strict `4n + 1` frames (`3s=73f`, `5s=121f`). Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.
 
-3. **Stage 3 Upgrade: `SeedVR2 3B INT8` 2x Temporal AI Restoration (`48fps`)**
-   - Replaces basic spatial upscaling with ComfyUI's native **SeedVR2 3B INT8** temporal-consistent diffusion restoration (`2.0x` scale, e.g., `1280×736 → 2560×1472`, `800×1184 → 1600×2368`), CIELAB color alignment (`SeedVR2PostProcessing`), and single-pass `RIFE 4.9` (`24fps → 48fps`, exact `1.0x` playback speed).
-   - Shared `VAEDecodeTiled` + `Wan22StudioVRAMCleanup` + `Wan22StudioColorMatch` sit upstream of all three output columns, so keeping your seed `fixed` and toggling **Stage 3 ON alone** reuses cached frames and jumps straight into `SeedVR2` restoration.
+3. **3-Column Monitor Wall: `TAEW` Stage 1 Preview + Stage 2 (`MKL` + `Option D` Face Lock @ `48fps`) + Stage 3 (`SeedVR2 3B 2x`)**
+   - **Stage 1 (`24fps`)**: Dedicated `BlehTAEVideoDecode` (`taew2_2.pth`) delivers instant motion/framing previews while rolling seeds.
+   - **Stage 2 (`48fps`, ON by default)**: Full `VAEDecodeTiled` → `easy imageColorMatch` (`mkl` skin tone lock) → **Option D (`ReActorFaceSwap` + `CodeFormer` + `Wan22StudioSmartFaceBlend`)** → `RIFE 4.9` (`24→48fps`).
+   - **Built-in `Wan22StudioSmartFaceBlend`**: Evaluates per-frame 3D head pose (`Yaw/Pitch/Roll`), eye-blink (`EAR`), and detection confidence against the original decoded frames with temporal Gaussian smoothing (`stride=2`, reuses `buffalo_l`). Automatically fades ReActor smoothly back to the native frame during sharp head turns, eye blinks, or hair occlusion so face ghosting never appears. *(Toggle Option D OFF in `[2-3]` for non-human subjects.)*
+   - **Stage 3 (`SeedVR2 3B INT8 2x @ 48fps`, OFF by default)**: Keep your winning seed `fixed` and toggle **Stage 3 ON alone** in `[2-2]` to skip upstream steps via RAM cache and run `2.0x` temporal diffusion restoration + CIELAB color alignment + single-pass `RIFE 4.9`.
+   - *(Note: Legacy controller nodes from `v2.0.x` remain registered in `__init__.py` for 100% backward compatibility with `v2.0.x` workflows.)*
 
-4. **Mode 2 Upgrade: PyTorch GPU `DWPose` (`~18ms/f`) + Silent-Safe Audio**
-   - Switches `DWPreprocessor` `bbox_detector` from CPU OpenCV DNN (`yolox_l.onnx`, `~4,150ms/frame`) to **`yolox_l.torchscript.pt`** (`~18.2ms/frame` steady on RTX 3080 Ti — **73 frames in `20.1s`**, >200x per-frame speedup) with zero `onnxruntime-gpu` setup.
-   - `VHS_LoadVideo.audio` is unlinked by default so silent AI-generated driving MP4s never crash `ffmpeg`. Connect `VHS_LoadVideo.audio → [2-5] Mode Switch fun_audio` whenever your driving clip has audio.
+4. **Mode 2 Upgrade: `GGUF Q8_0` FunControl + PyTorch GPU `DWPose` (`~18ms/f`) + Silent-Safe Audio**
+   - Uses `UnetLoaderGGUF` (`Wan2.2-Fun-5B-Control-Q8_0.gguf`, 5.41 GB) for comfortable 12GB VRAM headroom, switches `DWPreprocessor` `bbox_detector` to **`yolox_l.torchscript.pt`** (`~18.2ms/frame` steady on RTX 3080 Ti — **73 frames in `20.1s`**, >200x faster than CPU OpenCV DNN), and leaves `VHS_LoadVideo.audio` unlinked by default so silent driving MP4s never crash `ffmpeg`.
 
-5. **Horizontal 3-Column Monitor Wall & Precision Guards**
-   - Stage 1 (`24fps`), Stage 2 (`48fps`), and Stage 3 (`SeedVR2 2x 48fps`) sit side-by-side with every `VHS_VideoCombine` anchored at the bottom of its column so tall vertical previews never cover controls.
-   - Zone 1 enables `ModelPatchTorchSettings (fp16_accum=False)` and `WanChunkFeedForward (chunks=2)` by default to preserve facial precision and prevent 12GB VRAM OOM, alongside **Option A (`EasyCache + CFGZeroStar*`)**, **Option B (`RifleX RoPE`, k=6 for 5s–10s)**, and **Option C (`WanVideoNAG + FETA` for Fast LoRAs)**.
+5. **Full-Spacing Studio Canvas (`6460 × 3470`, 0 Overlaps) & Zone 1 Precision Guards**
+   - Ships with the exact 69-node, 11-group studio layout (`40–60px` spacing, zero overlapping nodes or overflowing groups), Zone 1 `ModelPatchTorchSettings (fp16_accum=False)` and `WanChunkFeedForward (chunks=2)`, **Option A (`EasyCache + CFGZeroStar*`)**, **Option B (`RifleX RoPE`, `k=6` for `6s+`)**, and **Option C (`Enhance-A-Video FETA` for Mode 1)** — all documented in 5 top Scrollbook `MarkdownNote` guides.
 
 ![Option D Face Identity Lock & SeedVR2 3B 2x Restore](assets/showcase_1_stage_pipeline.png)
 
@@ -46,7 +45,7 @@ An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 
 
 ### Step 1 — Install This Pack
 * **Option A (1-Click via ComfyUI-Manager / Comfy Registry — Recommended):**  
-  Search for **`Wan 2.2 5B Video Studio`** in **ComfyUI-Manager** (or click **`Install Missing Custom Nodes`** after dropping [`workflows/Wan22_Video_Studio_v2.0.json`](workflows/Wan22_Video_Studio_v2.0.json) onto ComfyUI), or install via Comfy CLI:
+  Search for **`Wan 2.2 5B Video Studio`** in **ComfyUI-Manager** (or click **`Install Missing Custom Nodes`** after dropping [`workflows/Wan22_Video_Studio_v2.1.json`](workflows/Wan22_Video_Studio_v2.1.json) onto ComfyUI), or install via Comfy CLI:
   ```bash
   comfy node install wan22-5b-video-studio
   ```
@@ -66,76 +65,104 @@ An integrated, model-agnostic ComfyUI studio rig and custom node pack for **Wan 
 ### Step 2 — Install Required & Optional Community Node Packs
 Install via **ComfyUI Manager** or `git clone` inside `ComfyUI/custom_nodes/`:
 
-| Custom Node Pack | Repository | Required? | Purpose in V2.0 Workflow |
+| Custom Node Pack | Repository | Required? | Purpose in V2.1.0 Workflow |
 | :--- | :--- | :---: | :--- |
 | **rgthree-comfy** | https://github.com/rgthree/rgthree-comfy | **Yes** | `Power Lora Loader`, `Fast Groups Muter`, `Fast Groups Bypasser`, `Any Switch` |
 | **ComfyUI-VideoHelperSuite** | https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite | **Yes** | `VHS_VideoCombine`, `VHS_LoadVideo` |
-| **ComfyUI-KJNodes** | https://github.com/kijai/ComfyUI-KJNodes | **Yes** | Zone 1 `ModelPatchTorchSettings` / `WanChunkFeedForward` + Options A/B/C & `SageAttention` |
-| **ComfyUI-Frame-Interpolation** | https://github.com/Fannovel16/ComfyUI-Frame-Interpolation | Optional *(Stage 2/3)* | `RIFE VFI` (`rife49.pth`, `24fps → 48fps`, bypassed by default) |
+| **ComfyUI-KJNodes** | https://github.com/kijai/ComfyUI-KJNodes | **Yes** | `ModelPatchTorchSettings`, `WanChunkFeedForward`, `PathchSageAttentionKJ`, `WanVideoNAG`, `CFGZeroStar*`, `RifleX RoPE`, `FETA` |
+| **ComfyUI-Easy-Use** | https://github.com/yolain/ComfyUI-Easy-Use | **Yes** | `easy seed`, `easy int`, `easy cleanGpuUsed`, `easy imageColorMatch` (MKL) |
+| **ComfyUI-bleh** | https://github.com/blepping/ComfyUI-bleh | **Yes** | `BlehTAEVideoDecode` (Stage 1 `taew2_2.pth` preview), `BlehModelPatchFastTerminate` |
+| **ComfyUI-Custom-Scripts** | https://github.com/pythongosssss/ComfyUI-Custom-Scripts | **Yes** | `MathExpression\|pysssss` (`4n+1` frame count formula) |
+| **ComfyUI_essentials** | https://github.com/cubiq/ComfyUI_essentials | **Yes** | `GetImageSize`, `ImageFromBatch+` |
+| **ComfyUI-Frame-Interpolation** | https://github.com/Fannovel16/ComfyUI-Frame-Interpolation | **Yes** *(Stage 2/3)* | `RIFE VFI` (`rife49.pth`, `24fps → 48fps`, Stage 2 ON by default) |
+| **ComfyUI-ReActor** | https://github.com/Gourieff/ComfyUI-ReActor | **Yes** *(Option D)* | `ReActorFaceSwap` + `CodeFormer` face identity lock (ON by default) |
 | **comfyui_controlnet_aux** | https://github.com/Fannovel16/comfyui_controlnet_aux | Optional *(Mode 2)* | `DWPreprocessor` PyTorch GPU skeleton (`yolox_l.torchscript.pt`, muted by default) |
-| **ComfyUI-ReActor** | https://github.com/Gourieff/ComfyUI-ReActor | Optional *(Option D)* | `ReActorFaceSwap` + `CodeFormer` face identity lock (bypassed by default) |
-| **ComfyUI-GGUF** | https://github.com/city96/ComfyUI-GGUF | Optional *(GGUF users)* | `UnetLoaderGGUF` if you prefer `.gguf` Q4–Q8 checkpoints |
+| **ComfyUI-GGUF** | https://github.com/city96/ComfyUI-GGUF | Optional *(Mode 2 / GGUF)* | `UnetLoaderGGUF` (`Wan2.2-Fun-5B-Control-Q8_0.gguf`, muted by default) |
 
-Restart ComfyUI completely after installing custom nodes, then drag and drop [`workflows/Wan22_Video_Studio_v2.0.json`](workflows/Wan22_Video_Studio_v2.0.json) onto the ComfyUI canvas.
+*(Every pack above is searchable directly via ComfyUI-Manager's **`Install Missing Custom Nodes`** button after dropping the workflow onto the canvas.)*
+
+Restart ComfyUI completely after installing custom nodes, then drag and drop [`workflows/Wan22_Video_Studio_v2.1.json`](workflows/Wan22_Video_Studio_v2.1.json) onto the ComfyUI canvas.
 
 ---
 
 ## 2. Models & 1-Command Downloader
 
-### Required Base Models
-1. **Shared Text Encoder & Wan 2.2 VAE**: `umt5_xxl_fp8_e4m3fn_scaled.safetensors` (`models/text_encoders/`) and `wan2.2_vae.safetensors` (`models/vae/`) — download both in one command using `--group encoders` below.
-2. **Any Wan 2.2 5B TI2V Diffusion Model** (`.safetensors` in `models/diffusion_models/` or `unet/`, or `.gguf` in `models/unet/` if swapping to `UnetLoaderGGUF`) selected in **`[M1-1]`**.
-3. *(Optional for Mode 2)* **Any Wan 2.2 Fun-Control 5B Model** (`.safetensors` or `.gguf`) selected in **`[M2-1]`**.
-4. `Power Lora Loader` ships **100% empty** — add your own Wan 2.2 LoRAs if desired.
+### A. Shared Architecture Components vs. Reference Defaults
+* **Shared Wan 2.2 Architecture Components** *(keep across all Wan 2.2 5B checkpoints)*:
+  - **`umt5_xxl_fp8_e4m3fn_scaled.safetensors`** (`6.4 GB`, `models/text_encoders/`)
+  - **`wan2.2_vae.safetensors`** (`1.3 GB`, `models/vae/`)
+  - **`taew2_2.pth`** (`22 MB`, `models/vae_approx/`) — instant Stage 1 preview decoder
+* **Recommended Reference Defaults *(Freely Swappable — NOT Mandatory)***:
+  - **`[M1-1]` Mode 1 Checkpoint**: `wan2.2_ti2v_5B_fp16.safetensors` (`9.5 GB`, `models/diffusion_models/`)
+  - **`[1-4]` Speed LoRA**: `Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors` (`630 MB`, `models/loras/wan5b/`)
+  - **`[D-1]` Option D Face Lock**: `inswapper_128.onnx` (`529 MB`, `models/insightface/`) + `codeformer-v0.1.0.pth` (`359 MB`, `models/facerestore_models/`) *(disable Option D in `[2-3]` if not needed)*
+  - **`[M2-1]` Mode 2 FunControl *(Optional)***: `Wan2.2-Fun-5B-Control-Q8_0.gguf` (`5.2 GB`, `models/unet/`)
+  - **`[3-9]` / `[3-10]` Stage 3 SeedVR2 *(Optional)***: `seedvr2_3b_int8_convrot.safetensors` (`3.3 GB`, `models/diffusion_models/`) + `seedvr2_ema_vae_fp16.safetensors` (`478 MB`, `models/vae/`)
 
-### 1-Command Helper Script (Encoders + Optional SeedVR2 / Face Lock / Upscaler)
+> ### 🔄 Using Your Own Model or LoRA?
+> * **1-Click Missing Models Popup**: The workflow embeds `properties.models` metadata on every loader so new users can download missing files in 1 click inside ComfyUI. **If you already own other Wan 2.2 5B models or LoRAs, simply close (`X`) the popup and swap freely:**
+>   1. **Other `.safetensors` (FP16 / FP8 / Community Fine-tunes)**: Pick your checkpoint directly in **`[M1-1]`** (`UNETLoader`).
+>   2. **GGUF (Q4–Q8) Checkpoints**: Replace **`[M1-1]`** with `UnetLoaderGGUF` (already used by `[M2-1]`).
+>   3. **Custom LoRA or Base No-LoRA Mode**: Toggle `FastWan` OFF or load your own LoRA in **`[1-4] Power Lora Loader`**. If running **without FastWan**, set `[2-13] KSampler` to **`20 steps / CFG 5.0 / uni_pc`** and enable **Option A (`EasyCache + CFGZeroStar*`)**.
+
+### B. 1-Command Helper Script & Verified Direct Links
 ```bash
 # Interactive menu
 python download_optional_models.py
 
-# Or download by group
+# Download default Mode 1 + Stage 1/2 + Option D starter set (7 models)
+python download_optional_models.py --group required
+
+# Or download individually by group
 python download_optional_models.py --list
 python download_optional_models.py --group encoders
-python download_optional_models.py --group seedvr2
+python download_optional_models.py --group base
+python download_optional_models.py --group fastwan
+python download_optional_models.py --group preview
 python download_optional_models.py --group facerestore
+python download_optional_models.py --group funcontrol
+python download_optional_models.py --group seedvr2
 python download_optional_models.py --group upscaler
 python download_optional_models.py --group all
 ```
 *(Pass `--models-dir /path/to/ComfyUI/models` if your `models` folder is in a non-standard location. `rife49.pth` and `DWPreprocessor` TorchScript checkpoints auto-download on first use. Note: `download_optional_models.py` is excluded from the Comfy Registry archive for offline security compliance — grab it directly from GitHub.)*
 
-| Group | Model | Target Folder (`ComfyUI/models/...`) | Official Source |
-| :---: | :--- | :--- | :--- |
-| **encoders** | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `text_encoders/` | [Comfy-Org / Wan 2.1 Text Encoder](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors) |
-| **encoders** | `wan2.2_vae.safetensors` | `vae/` | [Comfy-Org / Wan 2.2 VAE](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors) |
-| **seedvr2** | `seedvr2_3b_int8_convrot.safetensors` | `diffusion_models/` | [Comfy-Org / SeedVR2 3B INT8](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors) |
-| **seedvr2** | `seedvr2_ema_vae_fp16.safetensors` | `vae/` | [Comfy-Org / SeedVR2 EMA VAE](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors) |
-| **facerestore** | `codeformer-v0.1.0.pth` | `facerestore_models/` | [sczhou / CodeFormer v0.1.0](https://github.com/sczhou/CodeFormer/releases/download/v0.1.0/codeformer.pth) |
-| **facerestore** | `inswapper_128.onnx` | `insightface/` | [Gourieff / ReActor inswapper_128](https://huggingface.co/datasets/Gourieff/ReActor/resolve/main/models/inswapper_128.onnx) |
-| **upscaler** | `RealESRGAN_x2.pth` | `upscale_models/` | [ai-forever / Real-ESRGAN](https://huggingface.co/ai-forever/Real-ESRGAN/resolve/main/RealESRGAN_x2.pth) |
+| Role / Group | Model | Size | Target Folder (`ComfyUI/models/...`) | Verified Official Source |
+| :--- | :--- | :---: | :--- | :--- |
+| **Shared (`encoders`)** | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` | 6.4 GB | `text_encoders/` | [Comfy-Org / Wan 2.1 Text Encoder](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors) |
+| **Shared (`encoders`)** | `wan2.2_vae.safetensors` | 1.3 GB | `vae/` | [Comfy-Org / Wan 2.2 VAE](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors) |
+| **Shared (`preview`)** | `taew2_2.pth` | 22 MB | `vae_approx/` | [lightx2v / Autoencoders TAEW 2.2](https://huggingface.co/lightx2v/Autoencoders/resolve/main/taew2_2.pth) |
+| **Default (`base`)** | `wan2.2_ti2v_5B_fp16.safetensors` | 9.5 GB | `diffusion_models/` | [Comfy-Org / Wan 2.2 TI2V 5B FP16](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors) |
+| **Default (`fastwan`)** | `Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors` | 630 MB | `loras/wan5b/` | [Kijai / WanVideo_comfy FastWan](https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/FastWan/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors) |
+| **Option D (`facerestore`)** | `inswapper_128.onnx` | 529 MB | `insightface/` | [Gourieff / ReActor inswapper_128](https://huggingface.co/datasets/Gourieff/ReActor/resolve/main/models/inswapper_128.onnx) |
+| **Option D (`facerestore`)** | `codeformer-v0.1.0.pth` | 359 MB | `facerestore_models/` | [sczhou / CodeFormer v0.1.0](https://github.com/sczhou/CodeFormer/releases/download/v0.1.0/codeformer.pth) |
+| **Mode 2 (`funcontrol`)** | `Wan2.2-Fun-5B-Control-Q8_0.gguf` | 5.2 GB | `unet/` | [QuantStack / Fun-5B-Control Q8_0](https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF/resolve/main/Wan2.2-Fun-5B-Control-Q8_0.gguf) |
+| **Stage 3 (`seedvr2`)** | `seedvr2_3b_int8_convrot.safetensors` | 3.3 GB | `diffusion_models/` | [Comfy-Org / SeedVR2 3B INT8](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors) |
+| **Stage 3 (`seedvr2`)** | `seedvr2_ema_vae_fp16.safetensors` | 478 MB | `vae/` | [Comfy-Org / SeedVR2 EMA VAE](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors) |
+| **Fallback (`upscaler`)** | `RealESRGAN_x2.pth` | 64 MB | `upscale_models/` | [ai-forever / Real-ESRGAN](https://huggingface.co/ai-forever/Real-ESRGAN/resolve/main/RealESRGAN_x2.pth) |
 
 ---
 
 ## 3. Beginner Step-by-Step Guide
 
 ### A. Mode 1 — Standard TI2V (`0.90MP` Auto-Ratio)
-1. **Pick Your Model (`[M1-1]`)**: Select your Wan 2.2 5B TI2V `.safetensors` (or replace with `UnetLoaderGGUF` for `.gguf`). Leave Mode 2 untouched.
-2. **Load Photo & Length (`[M1-2]`, `[2-4]`)**: Load any photo (portrait, square, or 16:9). Keep `max_size = 0`, `target_megapixels = 0.90`, `align_step = 32` (`0.50` for 8GB VRAM), and set `duration_sec` (`1–10s`). Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.
-3. **Stage 1 Draft (`24fps`)**: Keep **Stage 1 ON** and **Stage 2 / 3 OFF** in **`[2-2] Stage Toggle`**, then click **Queue Prompt**.
-4. **Upgrade Winner (`48fps` / `SeedVR2 2x`)**: Fix your seed in `[2-8]`, enable **Stage 2** (with **Option D** if full-body face lock is needed) or jump straight to **Stage 3 ON** (`SeedVR2 3B INT8 2x` + `48fps`) — cached upstream outputs are reused automatically.
+1. **Pick Your Model (`[M1-1]`)**: Keep `wan2.2_ti2v_5B_fp16.safetensors` (or replace with `UnetLoaderGGUF` for `.gguf`). Leave Mode 2 muted.
+2. **Load Photo & Length (`[M1-2]`, `[2-8]`, `[2-9]`)**: Load any photo (portrait, square, or `16:9`). `[2-8]` defaults to `0.90MP / align 32` (`0.50` for 8GB VRAM) and `[2-9]` defaults to `5s` (`121f`). Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.
+3. **Stage 1 + Stage 2 Default Run**: Keep **Stage 1 & Stage 2 ON** and **Stage 3 OFF** in **`[2-2] Stage Switch`**, then click **Queue Prompt** to get both an instant `24fps TAEW` preview and the `48fps` face-locked master.
+4. **Upgrade Winner (`Stage 3 SeedVR2 2x`)**: Fix your seed in `[2-4]` and toggle **only Stage 3 ON** in `[2-2]` — ComfyUI skips upstream steps in `0s` from RAM cache and runs `SeedVR2 3B INT8 2x` directly.
 
-### B. Base Model vs. Fast LoRA Sampler Presets (`[2-8] KSampler`)
-| Setup | Steps | CFG | Sampler | Scheduler | Optional Switches |
+### B. FastWan (Default) vs. Base Model Sampler Presets (`[2-13] KSampler`)
+| Setup | Steps | CFG | Sampler | Scheduler | Notes |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **Base Wan 2.2 5B (Default, No LoRA)** | `20` | `5.0` | `uni_pc` | `simple` | Optional **Option A** (`EasyCache + CFGZeroStar*`) |
-| **With Fast / Acceleration LoRA** | `8–10` | `1.0` | `euler` | `simple` | Enable **Option C** (`WanVideoNAG`) to keep negative prompt active |
-| **Long 5s–10s Clips (`121f+`)** | `8–20` | `1.0` / `5.0` | `euler` / `uni_pc` | `simple` | Enable **Option B** (`RifleX RoPE`, `k=6`) to prevent drift |
+| **FastWan LoRA `0.70` (Default ON)** | `10` | `1.0` | `euler` | `simple` | `[1-9] WanVideoNAG` keeps negative prompt active at `CFG=1.0` |
+| **Base Wan 2.2 5B (Bypass `[1-4]` LoRA)** | `20` | `5.0` | `uni_pc` | `simple` | Enable **Option A** (`EasyCache + CFGZeroStar*`) |
+| **Long `6s+` Clips (`145f+`)** | `10` / `20` | `1.0` / `5.0` | `euler` / `uni_pc` | `simple` | Enable **Option B** (`RifleX RoPE`, `k=6`) to prevent drift |
 
-### C. Mode 2 — FunControl Motion Transfer (`GPU DWPose`)
-1. Inside **`[2-1] Mode Switch`**, toggle **Mode 1 OFF** and **Mode 2 ON**.
-2. In **`[2-5] Unified Lazy Mode Switch`**, switch `mode` to `2: [FunControl] Motion & Dance Transfer`.
-3. Select your Fun-Control 5B model in `[M2-1]`, load your driving MP4 in `[M2-2]`, and load your target character photo in `[M2-4]`.
-4. **`DWPreprocessor` (`[M2-3a]`)** runs on PyTorch GPU (`yolox_l.torchscript.pt` + `dw-ll_ucoco_384_bs5.torchscript.pt`). Mute `[M2-3a]` (`Ctrl+M`) to fall back to `Canny`.
-5. **Audio**: Left unlinked by default so silent MP4s never fail; wire `[M2-2] audio → [2-5] fun_audio` if your driving video has an audio track.
+### C. Mode 2 — FunControl Motion Transfer (`GGUF Q8_0` + GPU `DWPose`)
+1. Inside **`[2-1] Active Mode`**, switch **Mode 1 OFF → Mode 2 ON**. *(All `Any Switch` selectors switch automatically.)*
+2. Select `Wan2.2-Fun-5B-Control-Q8_0.gguf` in `[M2-1]`, load your driving MP4 in `[M2-2]`, and load your target character photo in `[M2-4]`.
+3. **`DWPreprocessor` (`[M2-3a]`)** runs on PyTorch GPU (`yolox_l.torchscript.pt` + `dw-ll_ucoco_384_bs5.torchscript.pt`). Mute `[M2-3a]` (`Ctrl+M`) to fall back to `Canny` (`[M2-3b]`).
+4. **Audio**: Left unlinked by default so silent MP4s never fail `ffmpeg`; wire `[M2-2] audio` → `[3-8]` (Stage 2) / `[3-22]` (Stage 3) `audio` if your driving clip has an audio track.
 
 ### D. Verified Timings on Reference Hardware (`RTX 3080 Ti 12GB VRAM`)
 * **Public V2.0 Mode 1 E2E (`16:9 1280×736`, Base 20 steps, 1s `25f` → Stage 2 `48fps` `49f`)**: `70.3s`
@@ -149,6 +176,6 @@ python download_optional_models.py --group all
 
 ## Credits & Attribution
 
-Integrated workflow rig and controller nodes built upon open-source work by **Alibaba Wan Team** (Wan 2.2 5B & Fun-Control), **ByteDance Seed & Comfy-Org** (`SeedVR2`), **comfyanonymous** (ComfyUI & native SeedVR2 / EasyCache / tiled encoders), **city96** (`ComfyUI-GGUF`), **rgthree** (`rgthree-comfy`), **Kosinkadink** (`ComfyUI-VideoHelperSuite`), **Fannovel16** (`ComfyUI-Frame-Interpolation` & `comfyui_controlnet_aux`), **kijai** (`ComfyUI-KJNodes`), **Gourieff & sczhou** (`ComfyUI-ReActor` & `CodeFormer`), and **xinntao / ai-forever** (`RealESRGAN`).
+Integrated workflow rig and controller nodes built upon open-source work by **Alibaba Wan Team** (Wan 2.2 5B & Fun-Control), **ByteDance Seed & Comfy-Org** (`SeedVR2`), **comfyanonymous** (ComfyUI & native SeedVR2 / EasyCache / tiled encoders), **city96** (`ComfyUI-GGUF`), **rgthree** (`rgthree-comfy`), **Kosinkadink** (`ComfyUI-VideoHelperSuite`), **Fannovel16** (`ComfyUI-Frame-Interpolation` & `comfyui_controlnet_aux`), **kijai** (`ComfyUI-KJNodes` & `FastWan`), **yolain** (`ComfyUI-Easy-Use`), **blepping** (`ComfyUI-bleh`), **pythongosssss** (`ComfyUI-Custom-Scripts`), **cubiq** (`ComfyUI_essentials`), **lightx2v** (`taew2_2`), **Gourieff & sczhou** (`ComfyUI-ReActor` & `CodeFormer`), and **xinntao / ai-forever** (`RealESRGAN`).
 
 MIT License — see [`LICENSE`](LICENSE).

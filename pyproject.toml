@@ -1,7 +1,7 @@
 [project]
 name = "wan22-5b-video-studio"
-description = "All-in-one ComfyUI custom nodes and unified V2.0 workflow for Wan 2.2 5B: 0.90MP area auto-ratio (4n+1 frames), lazy Standard TI2V / GPU DWPose FunControl mode router, temporal MKL color lock, optional ReActor+CodeFormer face lock with SmartFaceBlend pose/blink anti-ghosting, SeedVR2 3B INT8 2x AI restore, RifleX RoPE 5s+ support, and horizontal 3-column monitor wall."
-version = "2.0.1"
+description = "All-in-one ComfyUI custom nodes and full-spec 1:1 V2.1.0 workflow (Wan22_Video_Studio_v2.1.json) for Wan 2.2 5B: FastWan 10-step acceleration + WanVideoNAG + TAEW Stage 1 preview + MKL color lock + ReActor/CodeFormer/SmartFaceBlend face identity lock + SeedVR2 3B INT8 2x AI restore + GPU DWPose FunControl GGUF Q8_0."
+version = "2.1.0"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [

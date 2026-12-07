@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Optional & shared encoder/utility model downloader for ComfyUI-Wan22-5B-Video-Studio.
+"""Reference & optional model downloader for ComfyUI-Wan22-5B-Video-Studio (V2.1.0).
 
 Downloads:
-  - encoders   : Shared Wan UMT5-XXL FP8 text encoder (umt5_xxl_fp8_e4m3fn_scaled.safetensors)
-                 and Wan 2.2 5B VAE (wan2.2_vae.safetensors)
+  - required   : Default Mode 1 + Stage 1/2 + Option D starter set (7 models:
+                 encoders + base + fastwan + preview + facerestore)
+  - encoders   : Shared Wan UMT5-XXL FP8 text encoder & Wan 2.2 5B VAE
+  - base       : Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1], freely swappable)
+  - fastwan    : FastWan 10-step acceleration LoRA ([1-4], freely swappable)
+  - preview    : TAEW 2.2 ultra-fast Stage 1 preview decoder (taew2_2.pth)
+  - facerestore: Option D face lock models (inswapper_128.onnx + codeformer-v0.1.0.pth)
+  - funcontrol : Optional Mode 2 FunControl 5B GGUF Q8_0 model ([M2-1])
   - seedvr2    : Optional Stage 3 SeedVR2 3B INT8 restoration model + dedicated EMA VAE
-  - facerestore: Optional Option D face lock models (inswapper_128.onnx + codeformer-v0.1.0.pth)
   - upscaler   : Optional 2x fallback upscaler (RealESRGAN_x2.pth)
+  - all        : All 11 models above
 
-Zero third-party diffusion checkpoints or LoRAs are bundled or promoted. Pick any
-Wan 2.2 5B TI2V or Fun-Control diffusion model (.safetensors or .gguf) in Zone 1.
+Using your own Wan 2.2 5B checkpoint (FP16/FP8/GGUF/fine-tune) or LoRA?
+Main checkpoints ([M1-1], [M2-1]) and LoRAs ([1-4]) are recommended defaults, not
+mandatory — skip 'base'/'fastwan'/'funcontrol' and select your own files directly.
 """
 
 from __future__ import annotations
@@ -31,6 +38,14 @@ class ModelSpec:
 
 
 MODELS: list[ModelSpec] = [
+    # Group: base (Reference Mode 1 TI2V 5B FP16 checkpoint — freely swappable)
+    ModelSpec(
+        key="wan22_ti2v_5b",
+        group="base",
+        rel_path="diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+        url="https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+        description="Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1], 9.5 GB)",
+    ),
     # Group: encoders (Shared Wan UMT5-XXL Text Encoder & Wan 2.2 VAE)
     ModelSpec(
         key="umt5_xxl",
@@ -45,6 +60,22 @@ MODELS: list[ModelSpec] = [
         rel_path="vae/wan2.2_vae.safetensors",
         url="https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors",
         description="Wan 2.2 dedicated 5B VAE (Zone 1 VAELoader)",
+    ),
+    # Group: fastwan (Default Zone 1 10-step FastWan LoRA)
+    ModelSpec(
+        key="fastwan_lora",
+        group="fastwan",
+        rel_path="loras/wan5b/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors",
+        url="https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/FastWan/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors",
+        description="Wan 2.2 5B FastWan FullAttn 10-step acceleration LoRA (Zone 1 Power Lora Loader)",
+    ),
+    # Group: preview (Stage 1 TAEW ultra-fast preview decoder)
+    ModelSpec(
+        key="taew2_2",
+        group="preview",
+        rel_path="vae_approx/taew2_2.pth",
+        url="https://huggingface.co/lightx2v/Autoencoders/resolve/main/taew2_2.pth",
+        description="TAEW 2.2 ultra-fast Stage 1 preview decoder (Zone 3 BlehTAEVideoDecode)",
     ),
     # Group: seedvr2 (Optional Stage 3 SeedVR2 3B INT8 2x AI Restore)
     ModelSpec(
@@ -76,6 +107,14 @@ MODELS: list[ModelSpec] = [
         url="https://huggingface.co/datasets/Gourieff/ReActor/resolve/main/models/inswapper_128.onnx",
         description="InsightFace inswapper_128 ONNX model (Option D ReActorFaceSwap)",
     ),
+    # Group: funcontrol (Optional Mode 2 FunControl 5B GGUF Q8_0)
+    ModelSpec(
+        key="funcontrol_q8",
+        group="funcontrol",
+        rel_path="unet/Wan2.2-Fun-5B-Control-Q8_0.gguf",
+        url="https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF/resolve/main/Wan2.2-Fun-5B-Control-Q8_0.gguf",
+        description="Mode 2 FunControl 5B GGUF Q8_0 checkpoint ([M2-1], 5.2 GB)",
+    ),
     # Group: upscaler (Optional 2x Fallback Upscaler)
     ModelSpec(
         key="realesrgan_x2",
@@ -86,14 +125,17 @@ MODELS: list[ModelSpec] = [
     ),
 ]
 
+REQUIRED_GROUPS = {"encoders", "base", "fastwan", "preview", "facerestore"}
+
 SPECIALIZED_NOTE = (
-    "Note on Diffusion Models, GGUF Quantizations & RIFE Interpolation:\n"
-    "  - No diffusion checkpoints or LoRAs are bundled or promoted by this script.\n"
-    "    Place any Wan 2.2 5B TI2V (.safetensors in models/diffusion_models/ or .gguf in\n"
-    "    models/unet/) and optional Fun-Control 5B checkpoint, then select them in Zone 1.\n"
-    "    (Want GGUF Q4-Q8? Swap UNETLoader for UnetLoaderGGUF from ComfyUI-GGUF.)\n"
-    "  - RIFE frame interpolation weights (rife49.pth / rife47.pth) auto-download on first run via\n"
-    "    ComfyUI-Frame-Interpolation when Stage 2 or Stage 3 is enabled."
+    "Note on Custom Models, GGUF Quantizations, LoRAs & RIFE Interpolation:\n"
+    "  - The 'base' (wan2.2_ti2v_5B_fp16), 'funcontrol', and 'fastwan' models are verified\n"
+    "    reference defaults, NOT mandatory. Already have your own Wan 2.2 5B FP16/FP8/GGUF or\n"
+    "    LoRAs? Close (X) ComfyUI's Missing Models popup and pick yours in [M1-1]/[M2-1]/[1-4].\n"
+    "    (Want GGUF Q4-Q8 in Mode 1? Swap [M1-1] UNETLoader for UnetLoaderGGUF.)\n"
+    "    (No Fast LoRA? Bypass [1-4], set [2-13] KSampler to 20 steps / CFG 5.0 / uni_pc,\n"
+    "    and enable Option A EasyCache + CFGZeroStar*.)\n"
+    "  - RIFE (rife49.pth) and DWPose TorchScript weights auto-download on first run."
 )
 
 
@@ -178,29 +220,47 @@ def print_catalog(models_dir: pathlib.Path) -> None:
     print("\n" + SPECIALIZED_NOTE)
 
 
+def resolve_group_specs(group: str) -> list[ModelSpec]:
+    if group == "all":
+        return list(MODELS)
+    if group == "required":
+        return [m for m in MODELS if m.group in REQUIRED_GROUPS]
+    return [m for m in MODELS if m.group == group]
+
+
 def interactive_select(models_dir: pathlib.Path, force: bool) -> int:
-    print("=== Wan 2.2 5B Video Studio — Shared Encoder & Optional Upscaler Downloader ===")
+    print("=== Wan 2.2 5B Video Studio — Model Downloader (V2.1.0) ===")
     print(f"Models directory: {models_dir}\n")
     print("Choose a group to download:")
-    print("  1. encoders    — Shared Wan UMT5-XXL text encoder and Wan 2.2 VAE")
-    print("  2. seedvr2     — Optional Stage 3 SeedVR2 3B INT8 + EMA VAE")
-    print("  3. facerestore — Optional Option D ReActor (inswapper_128) + CodeFormer")
-    print("  4. upscaler    — Optional 2x RealESRGAN fallback upscaler")
-    print("  5. all         — Download all 7 models above")
-    print("  6. list        — Show status & URLs only")
+    print("  1. required    — Default Mode 1 + Stage 1/2 + Option D starter set (7 models)")
+    print("  2. encoders    — Shared Wan UMT5-XXL text encoder and Wan 2.2 VAE")
+    print("  3. base        — Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1])")
+    print("  4. fastwan     — Default FastWan FullAttn 10-step acceleration LoRA")
+    print("  5. preview     — Stage 1 TAEW ultra-fast preview decoder (taew2_2.pth)")
+    print("  6. facerestore — Option D ReActor (inswapper_128) + CodeFormer")
+    print("  7. funcontrol  — Optional Mode 2 FunControl 5B GGUF Q8_0 ([M2-1])")
+    print("  8. seedvr2     — Optional Stage 3 SeedVR2 3B INT8 + EMA VAE")
+    print("  9. upscaler    — Optional 2x RealESRGAN fallback upscaler")
+    print(" 10. all         — Download all 11 models above")
+    print(" 11. list        — Show status & URLs only")
     print("  0. exit\n")
 
-    choice = input("Enter choice [0-6]: ").strip()
+    choice = input("Enter choice [0-11]: ").strip()
     mapping = {
-        "1": "encoders",
-        "2": "seedvr2",
-        "3": "facerestore",
-        "4": "upscaler",
-        "5": "all",
+        "1": "required",
+        "2": "encoders",
+        "3": "base",
+        "4": "fastwan",
+        "5": "preview",
+        "6": "facerestore",
+        "7": "funcontrol",
+        "8": "seedvr2",
+        "9": "upscaler",
+        "10": "all",
     }
     if choice == "0" or not choice:
         return 0
-    if choice == "6":
+    if choice == "11":
         print_catalog(models_dir)
         return 0
     if choice not in mapping:
@@ -208,8 +268,7 @@ def interactive_select(models_dir: pathlib.Path, force: bool) -> int:
         return 1
 
     group = mapping[choice]
-    selected = MODELS if group == "all" else [m for m in MODELS if m.group == group]
-    for spec in selected:
+    for spec in resolve_group_specs(group):
         download_file(spec, models_dir, force=force)
     print("\n" + SPECIALIZED_NOTE)
     return 0
@@ -232,9 +291,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--group",
-        choices=["encoders", "seedvr2", "facerestore", "upscaler", "all"],
+        choices=["required", "encoders", "base", "fastwan", "preview", "facerestore", "funcontrol", "seedvr2", "upscaler", "all"],
         default=None,
-        help="Download all models in the specified group.",
+        help="Download all models in the specified group ('required' fetches all 7 default-run files).",
     )
     parser.add_argument(
         "--item",
@@ -261,10 +320,7 @@ def main(argv: list[str] | None = None) -> int:
 
     targets: list[ModelSpec] = []
     if args.group:
-        if args.group == "all":
-            targets.extend(MODELS)
-        else:
-            targets.extend(m for m in MODELS if m.group == args.group)
+        targets.extend(resolve_group_specs(args.group))
     if args.item:
         by_key = {m.key: m for m in MODELS}
         for k in args.item:
