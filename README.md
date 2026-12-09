@@ -178,3 +178,8 @@ python download_optional_models.py --group all
 Integrated workflow rig and controller nodes built upon open-source work by **Alibaba Wan Team** (Wan 2.2 5B & Fun-Control), **ByteDance Seed & Comfy-Org** (`SeedVR2`), **comfyanonymous** (ComfyUI & native SeedVR2 / EasyCache / tiled encoders), **city96** (`ComfyUI-GGUF`), **rgthree** (`rgthree-comfy`), **Kosinkadink** (`ComfyUI-VideoHelperSuite`), **Fannovel16** (`ComfyUI-Frame-Interpolation` & `comfyui_controlnet_aux`), **kijai** (`ComfyUI-KJNodes` & `FastWan`), **yolain** (`ComfyUI-Easy-Use`), **blepping** (`ComfyUI-bleh`), **pythongosssss** (`ComfyUI-Custom-Scripts`), **cubiq** (`ComfyUI_essentials`), **lightx2v** (`taew2_2`), **Gourieff & sczhou** (`ComfyUI-ReActor` & `CodeFormer`), and **xinntao / ai-forever** (`RealESRGAN`).
 
 MIT License — see [`LICENSE`](LICENSE).
+
+---
+
+## Support & Community — Kama Pro Studio
+> ☕ **Support Kama Pro Studio:** If these free open-source workflows save you time, you can buy me a coffee at [**ko-fi.com/kamaprostudio**](https://ko-fi.com/kamaprostudio) or follow release updates and 2K previews on X [**@kamaprostudio**](https://x.com/kamaprostudio) — thank you for your support!
