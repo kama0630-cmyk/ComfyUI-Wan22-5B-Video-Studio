@@ -1,7 +1,6 @@
 # Wan 2.2 5B Video Studio V2.1 — 1:1 Full-Spec FastWan, Face Lock, SeedVR2 3B 2x & GPU DWPose
 
-**v2.1.0 Release** — Strict **1:1 full-spec studio parity** (`workflows/Wan22_Video_Studio_v2.1.json`, `69 nodes / 11 groups`, full `6460×3470` spacing with 5 built-in Zone Scrollbooks). Runs on **any Wan 2.2 5B-capable GPU (8GB–12GB+ VRAM)** (drop `[2-8] target_megapixels` to `0.50` on 8GB cards). Ships with **`FastWan 0.70` (10 steps / CFG 1.0 / `WanVideoNAG` / `SageAttention 2` / `TAEW` Stage 1 preview / Stage 2 `48fps` + `Option D` ReActor + SmartFaceBlend ON)** and **Mode 2 (`FunControl GGUF Q8_0`), Options A/B/C, Stage 3 (`SeedVR2 3B 2x`) muted/bypassed by default**.  
-*(Verification Environment: Tested and verified on NVIDIA RTX 3080 Ti 12GB VRAM.)*
+**v2.1.0 Release** — Strict **1:1 full-spec studio parity** (`workflows/Wan22_Video_Studio_v2.1.json`, `69 nodes / 11 groups`, full `6460×3470` spacing with 5 built-in Zone Scrollbooks). Supports FP16, FP8, and GGUF Q4–Q8 Wan 2.2 5B models (drop `[2-8] target_megapixels` to `0.50` for lighter runs). Ships with **`FastWan 0.70` (10 steps / CFG 1.0 / `WanVideoNAG` / `SageAttention 2` / `TAEW` Stage 1 preview / Stage 2 `48fps` + `Option D` ReActor + SmartFaceBlend ON)** and **Mode 2 (`FunControl GGUF Q8_0`), Options A/B/C, Stage 3 (`SeedVR2 3B 2x`) muted/bypassed by default**.  
 
 ![Wan 2.2 5B Video Studio V2.1](https://raw.githubusercontent.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/main/assets/banner_wan22_video_studio.png)
 

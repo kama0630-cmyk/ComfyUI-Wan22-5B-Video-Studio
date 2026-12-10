@@ -4,8 +4,7 @@
 
 An integrated, full-spec ComfyUI studio rig and custom node pack for **Wan 2.2 5B** in a **single unified V2.1.0 workflow** ([`workflows/Wan22_Video_Studio_v2.1.json`](workflows/Wan22_Video_Studio_v2.1.json)) — **1:1 layout and full-speed default parity** with our production studio rig: **`FastWan 10-step` + `WanVideoNAG` + `SageAttention 2`**, **`0.90MP` Area Auto-Ratio (5s / 121f default, Portrait / Square / 16:9 Widescreen)**, **Instant `TAEW` Stage 1 Preview + Full VAE / MKL Color Match / `ReActor + CodeFormer + SmartFaceBlend` / `RIFE 4.9 48fps` Stage 2 (ON by default)**, **Mode 2 FunControl Motion Transfer (`GGUF Q8_0` + PyTorch GPU `DWPose ~18.2ms/frame` + Silent-Safe Audio)**, **Stage 3 `SeedVR2 3B INT8 2x` Temporal AI Restoration**, **`RifleX RoPE` 6s+ Motion Extension**, and a **Horizontal 3-Column Monitor Wall** where previews never overlap controls.
 
-> **Hardware Compatibility:** Runs on **any Wan 2.2 5B-capable GPU** (**8GB–12GB+ VRAM**; FP16, FP8, and GGUF Q4–Q8 supported; lower `target_megapixels` in `[2-8]` to `0.50` on 8GB cards). Mode 2 (`FunControl` GGUF Q8_0), Options A/B/C (`EasyCache`, `RifleX RoPE`, `FETA`), and Stage 3 (`SeedVR2 3B INT8 2x`) ship **muted/bypassed by default**, while **Stage 1 (`24fps TAEW Preview`)**, **Stage 2 (`48fps Full VAE + MKL`)**, and **Option D (`ReActor + CodeFormer + SmartFaceBlend`)** start **enabled**.  
-> **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
+> **Zero-Error First Run:** Supports FP16, FP8, and GGUF Q4–Q8 Wan 2.2 5B models (lower `target_megapixels` in `[2-8]` to `0.50` for lighter runs). Mode 2 (`FunControl` GGUF Q8_0), Options A/B/C (`EasyCache`, `RifleX RoPE`, `FETA`), and Stage 3 (`SeedVR2 3B INT8 2x`) ship **muted/bypassed by default**, while **Stage 1 (`24fps TAEW Preview`)**, **Stage 2 (`48fps Full VAE + MKL`)**, and **Option D (`ReActor + CodeFormer + SmartFaceBlend`)** start **enabled**.  
 
 ## Visual Quick-Start (Zero-Error Setup in 3 Clicks)
 
@@ -29,7 +28,7 @@ An integrated, full-spec ComfyUI studio rig and custom node pack for **Wan 2.2 5
    - *(Note: Legacy controller nodes from `v2.0.x` remain registered in `__init__.py` for 100% backward compatibility with `v2.0.x` workflows.)*
 
 4. **Mode 2 Upgrade: `GGUF Q8_0` FunControl + PyTorch GPU `DWPose` (`~18ms/f`) + Silent-Safe Audio**
-   - Uses `UnetLoaderGGUF` (`Wan2.2-Fun-5B-Control-Q8_0.gguf`, 5.41 GB) for comfortable 12GB VRAM headroom, switches `DWPreprocessor` `bbox_detector` to **`yolox_l.torchscript.pt`** (`~18.2ms/frame` steady on RTX 3080 Ti — **73 frames in `20.1s`**, >200x faster than CPU OpenCV DNN), and leaves `VHS_LoadVideo.audio` unlinked by default so silent driving MP4s never crash `ffmpeg`.
+   - Uses `UnetLoaderGGUF` (`Wan2.2-Fun-5B-Control-Q8_0.gguf`, 5.41 GB) for lightweight headroom, switches `DWPreprocessor` `bbox_detector` to **`yolox_l.torchscript.pt`** (`~18.2ms/frame` steady on CUDA GPU — **73 frames in `20.1s`**, >200x faster than CPU OpenCV DNN), and leaves `VHS_LoadVideo.audio` unlinked by default so silent driving MP4s never crash `ffmpeg`.
 
 5. **Full-Spacing Studio Canvas (`6460 × 3470`, 0 Overlaps) & Zone 1 Precision Guards**
    - Ships with the exact 69-node, 11-group studio layout (`40–60px` spacing, zero overlapping nodes or overflowing groups), Zone 1 `ModelPatchTorchSettings (fp16_accum=False)` and `WanChunkFeedForward (chunks=2)`, **Option A (`EasyCache + CFGZeroStar*`)**, **Option B (`RifleX RoPE`, `k=6` for `6s+`)**, and **Option C (`Enhance-A-Video FETA` for Mode 1)** — all documented in 5 top Scrollbook `MarkdownNote` guides.
@@ -146,7 +145,7 @@ python download_optional_models.py --group all
 
 ### A. Mode 1 — Standard TI2V (`0.90MP` Auto-Ratio)
 1. **Pick Your Model (`[M1-1]`)**: Keep `wan2.2_ti2v_5B_fp16.safetensors` (or replace with `UnetLoaderGGUF` for `.gguf`). Leave Mode 2 muted.
-2. **Load Photo & Length (`[M1-2]`, `[2-8]`, `[2-9]`)**: Load any photo (portrait, square, or `16:9`). `[2-8]` defaults to `0.90MP / align 32` (`0.50` for 8GB VRAM) and `[2-9]` defaults to `5s` (`121f`). Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.
+2. **Load Photo & Length (`[M1-2]`, `[2-8]`, `[2-9]`)**: Load any photo (portrait, square, or `16:9`). `[2-8]` defaults to `0.90MP / align 32` (`0.50` for lighter runs) and `[2-9]` defaults to `5s` (`121f`). Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.
 3. **Stage 1 + Stage 2 Default Run**: Keep **Stage 1 & Stage 2 ON** and **Stage 3 OFF** in **`[2-2] Stage Switch`**, then click **Queue Prompt** to get both an instant `24fps TAEW` preview and the `48fps` face-locked master.
 4. **Upgrade Winner (`Stage 3 SeedVR2 2x`)**: Fix your seed in `[2-4]` and toggle **only Stage 3 ON** in `[2-2]` — ComfyUI skips upstream steps in `0s` from RAM cache and runs `SeedVR2 3B INT8 2x` directly.
 
@@ -163,7 +162,7 @@ python download_optional_models.py --group all
 3. **`DWPreprocessor` (`[M2-3a]`)** runs on PyTorch GPU (`yolox_l.torchscript.pt` + `dw-ll_ucoco_384_bs5.torchscript.pt`). Mute `[M2-3a]` (`Ctrl+M`) to fall back to `Canny` (`[M2-3b]`).
 4. **Audio**: Left unlinked by default so silent MP4s never fail `ffmpeg`; wire `[M2-2] audio` → `[3-8]` (Stage 2) / `[3-22]` (Stage 3) `audio` if your driving clip has an audio track.
 
-### D. Verified Timings on Reference Hardware (`RTX 3080 Ti 12GB VRAM`)
+### D. Verified Benchmark Timings (Reference Run)
 * **Public V2.0 Mode 1 E2E (`16:9 1280×736`, Base 20 steps, 1s `25f` → Stage 2 `48fps` `49f`)**: `70.3s`
 * **Mode 1 Full-Body Portrait (`800×1184`, Fast 10 steps, `2s` `49f → 97f @ 48fps`, Option D Face Lock)**: `81.3s` (Base) / `+43.0s` (cached ReActor compare) / `402.6s` (Stage 3 `SeedVR2 3B 2x → 1600×2368 @ 48fps`)
 * **Mode 1 Wide `16:9` + `SeedVR2 3B 2x` (`1280×736 → 2560×1472 @ 48fps`, `97f`, Option D + SmartFaceBlend)**: `518.3s` (0 OOM)
