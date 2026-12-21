@@ -1,7 +1,7 @@
 [project]
 name = "wan22-5b-video-studio"
 description = "All-in-one ComfyUI custom nodes and full-spec 1:1 V3.0.0 workflow (Wan22_Video_Studio_v3.0.json) for Wan 2.2 5B: 1-Click LED Cockpit with safety guards, built-in Audio & BGM Studio (ACE-Step 1.5 MIT / external MP3-WAV / Mode 2 audio), Core RIFE 4.26, FLF & 1-Click Loop, LoopSeam & ShotHandoff, Spark Attention, Video Deflicker, Face Lock, SeedVR2 3B 2x, and GPU DWPose FunControl."
-version = "3.0.0"
+version = "3.0.1"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [

@@ -152,7 +152,7 @@ python download_optional_models.py --group all
 | **1-Click Loop + Crossfade Seam `8f` + ShotHandoff** | `1280×736` · `3s` | `137f @ 48fps` + PNG/JSON | `96.8s` |
 | **Option E (`BlockSparse spark-attn`) + Option F (`VideoDeflicker`)** | `1280×736` · `3s` | `145f @ 48fps` | `105.3s` |
 | **Stage 3 `SeedVR2 3B INT8 2x` (Core RIFE 4.26)** | `2560×1472` · `1s` | `49f @ 48fps` | `212.7s` |
-| **Option G AI BGM (`ACE-Step 1.5` MIT + Video Mux)** | `1280×736` · `3s` | `aac 48kHz 2ch 3.01s` | `107.3s` |
+| **Option G AI BGM (`ACE-Step 1.5` MIT, min 15s + Auto-Norm)** | `1280×736` · `3s` | `aac 48kHz 2ch 3.01s` (`-14.6 / -1.5 dB`) | `108.1s` |
 | **Option G External WAV Mux (Cached Video)** | `1280×736` · `3s` | `aac 44.1kHz 2ch 3.02s` | `4.1s` |
 | **Portrait + Option D (`ReActor + SmartFaceBlend`)** | `960×960` · `2s` | `97f @ 48fps` | `105.6s` |
 | **Mode 2 (`FunControl GGUF Q8_0` + GPU `DWPose` + Option D)** | `960×960` · `2s` | `97f @ 48fps` | `125.5s` |

@@ -927,7 +927,14 @@ class Wan22StudioAudioRouter:
         return []
 
     @staticmethod
-    def _process_audio(audio_dict: dict | None, duration_sec: int, volume_db: float, fade_out_sec: float) -> tuple[dict | None, str]:
+    def _process_audio(
+        audio_dict: dict | None,
+        duration_sec: int,
+        volume_db: float,
+        fade_out_sec: float,
+        auto_normalize: bool = False,
+        pick_active_window: bool = False,
+    ) -> tuple[dict | None, str]:
         if audio_dict is None or not isinstance(audio_dict, dict):
             return (None, "no audio")
         try:
@@ -941,8 +948,41 @@ class Wan22StudioAudioRouter:
 
         out = wf.clone().to(dtype=torch.float32)
         target_samples = max(1, int(round(float(duration_sec) * float(sr))))
-        if int(out.shape[-1]) > target_samples:
-            out = out[..., :target_samples]
+        orig_len = int(out.shape[-1])
+        best_start = 0
+
+        if orig_len > target_samples:
+            if pick_active_window:
+                # Slide a window across AI-generated tracks (e.g. 15s+) to skip quiet intros
+                # and extract the highest-energy musical phrase matching the video length.
+                stride = max(1, sr // 4)
+                flat_sq = out.pow(2)
+                reduce_dims = tuple(range(flat_sq.ndim - 1))
+                mono_sq = flat_sq.mean(dim=reduce_dims) if reduce_dims else flat_sq
+                best_energy = -1.0
+                for start in range(0, orig_len - target_samples + 1, stride):
+                    e = float(mono_sq[start : start + target_samples].mean().item())
+                    if e > best_energy:
+                        best_energy = e
+                        best_start = start
+                out = out[..., best_start : best_start + target_samples]
+                if best_start > 0:
+                    fi_samples = min(max(2, int(round(0.08 * float(sr)))), int(out.shape[-1]))
+                    t_fi = torch.linspace(0.0, 1.0, steps=fi_samples, device=out.device, dtype=torch.float32)
+                    fi_curve = 0.5 * (1.0 - torch.cos(torch.pi * t_fi))
+                    out[..., :fi_samples] = out[..., :fi_samples] * fi_curve
+            else:
+                out = out[..., :target_samples]
+
+        norm_tag = ""
+        if auto_normalize:
+            peak = float(out.abs().max().item())
+            if peak > 1e-4:
+                target_peak = 0.8414  # -1.5 dBFS
+                norm_gain = min(target_peak / peak, 63.1)  # cap at +36 dB
+                out = out * norm_gain
+                import math as _math
+                norm_tag = f" | norm {20.0 * _math.log10(max(norm_gain, 1e-6)):+.1f}dB"
 
         gain = float(10.0 ** (float(volume_db) / 20.0))
         if abs(gain - 1.0) > 1e-4:
@@ -957,7 +997,11 @@ class Wan22StudioAudioRouter:
 
         out = out.clamp(-1.0, 1.0).to(dtype=wf.dtype)
         dur = float(out.shape[-1]) / float(max(1, sr))
-        return ({"waveform": out, "sample_rate": sr}, f"{dur:.2f}s @ {sr}Hz | {float(volume_db):+.1f}dB | fade {float(fade_out_sec):.1f}s")
+        win_tag = f" | crop@{best_start / float(max(1, sr)):.2f}s" if best_start > 0 else ""
+        return (
+            {"waveform": out, "sample_rate": sr},
+            f"{dur:.2f}s @ {sr}Hz{win_tag}{norm_tag} | {float(volume_db):+.1f}dB | fade {float(fade_out_sec):.1f}s",
+        )
 
     def route(
         self,
@@ -974,10 +1018,31 @@ class Wan22StudioAudioRouter:
         if m.startswith("1:"):
             return (None, dur_f, "Silent (no audio track)")
         if m.startswith("2:"):
-            processed, info = self._process_audio(ai_bgm_audio, int(duration_sec), float(volume_db), float(fade_out_sec))
+            processed, info = self._process_audio(
+                ai_bgm_audio,
+                int(duration_sec),
+                float(volume_db),
+                float(fade_out_sec),
+                auto_normalize=True,
+                pick_active_window=True,
+            )
             return (processed, dur_f, f"AI BGM (ACE-Step 1.5) | {info}")
         if m.startswith("3:"):
-            processed, info = self._process_audio(external_audio, int(duration_sec), float(volume_db), float(fade_out_sec))
+            processed, info = self._process_audio(
+                external_audio,
+                int(duration_sec),
+                float(volume_db),
+                float(fade_out_sec),
+                auto_normalize=False,
+                pick_active_window=False,
+            )
             return (processed, dur_f, f"External Audio | {info}")
-        processed, info = self._process_audio(mode2_audio, int(duration_sec), float(volume_db), float(fade_out_sec))
+        processed, info = self._process_audio(
+            mode2_audio,
+            int(duration_sec),
+            float(volume_db),
+            float(fade_out_sec),
+            auto_normalize=False,
+            pick_active_window=False,
+        )
         return (processed, dur_f, f"Mode 2 Driving Audio | {info}")

@@ -5947,12 +5947,12 @@
         "Node name for S&R": "TextEncodeAceStepAudio1.5"
       },
       "widgets_values": [
-        "Calm cinematic ambient piano and soft warm pad, gentle water shimmer atmosphere, instrumental film score, clean studio mix",
+        "Warm cinematic piano and acoustic strings, melodic uplifting film soundtrack, clear full stereo mix, rich dynamics",
         "[Instrumental]",
         42,
         "fixed",
         95,
-        5.0,
+        15.0,
         "4",
         "en",
         "C major",
@@ -6049,7 +6049,7 @@
         "Node name for S&R": "EmptyAceStep1.5LatentAudio"
       },
       "widgets_values": [
-        5.0,
+        15.0,
         1
       ]
     },
@@ -6254,13 +6254,13 @@
           ]
         }
       ],
-      "title": "[G-0] Sync Duration Seconds (INT→FLOAT)",
+      "title": "[G-0] Audio Gen Length (Min 15s · Auto-Crop)",
       "properties": {
         "cnr_id": "ComfyUI-Custom-Scripts",
         "Node name for S&R": "MathExpression|pysssss"
       },
       "widgets_values": [
-        "a"
+        "max(15, a)"
       ]
     },
     {
