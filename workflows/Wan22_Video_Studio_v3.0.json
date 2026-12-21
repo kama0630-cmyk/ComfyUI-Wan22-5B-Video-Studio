@@ -1,8 +1,8 @@
 {
-  "id": "39bee45c-eff0-4d4d-8a08-4349b855f04e",
+  "id": "comfyui-wan22-5b-video-studio-v3-en",
   "revision": 3,
   "last_node_id": 905,
-  "last_link_id": 90,
+  "last_link_id": 122,
   "nodes": [
     {
       "id": 901,
@@ -18,16 +18,16 @@
       "flags": {
         "pinned": true
       },
-      "order": 0,
+      "order": 86,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "📖 [Input Scrollbook] Mode 1 (I2V) · Mode 2 (FunControl Motion Transfer)",
+      "title": "📖 [Input Guide] Mode 1 (I2V · FLF · Loop) & Mode 2 (FunControl)",
       "properties": {
         "text": ""
       },
       "widgets_values": [
-        "## 📸 Mode 1 vs 💃 Mode 2 Guide\n- **Mode 1 (Default · Standard I2V)**: Load any photo (portrait, upper-body, or full-body — any ratio works) into `[M1-2]` and describe the motion in `[2-5]`. *(Unlink `start_image` on `[M1-3]` for pure Text-to-Video.)*\n- **Mode 2 (Dance · Motion Transfer)**: Inside `[2-1] Active Mode`, switch **Mode 1 OFF → Mode 2 ON** *(Muter isolates inactive branches cleanly)*.\n- **Control Map (`DWPose` ↔ `Canny`)**: Defaults to **DWPose** (`[M2-3a]`) to transfer pose/motion without garment or background bleed. Select `[M2-3a]` and press **Ctrl+M** (Mute) anytime to fall back to `Canny`.\n- **Mode 1 & Mode 2 Model Links (Reference Defaults)**:\n  - `[M1-1]` [wan2.2_ti2v_5B_fp16.safetensors](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors) → `models/diffusion_models/`\n  - `[M2-1]` [Wan2.2-Fun-5B-Control-Q8_0.gguf](https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF/resolve/main/Wan2.2-Fun-5B-Control-Q8_0.gguf) → `models/unet/` *(Optional · Mode 2)*\n- **🔄 Using Your Own Model / LoRA?**: Main checkpoints (`[M1-1]`, `[M2-1]`) and LoRAs (`[1-4]`) are **tested reference defaults, NOT mandatory**. If you already have your own Wan 2.2 5B **FP16/FP8/fine-tune** or **GGUF** model, close (`X`) the Missing Models popup and pick yours in the dropdown (swap `[M1-1]` to `UnetLoaderGGUF` for GGUF checkpoints). Keep the shared Wan 2.2 encoder/VAE/TAEW in Zone 1/3.\n- **💡 Ethnicity Lock Tip**: For bleached/blonde hair or stylized makeup on East Asian portraits, specify the subject's ethnicity explicitly in `[2-5]` (e.g. `East Asian woman` / `Japanese woman`).\n- **🔇 Audio Wiring & GPU DWPose**: Audio starts unlinked so silent MP4s never crash `ffmpeg` (wire `[M2-2] audio → [3-8]/[3-22]` if needed). `[M2-3a]` runs PyTorch GPU DWPose (`~18ms/frame`)."
+        "## 📸 Mode 1 vs 💃 Mode 2 Quick Guide (V3.0)\n- **Mode 1 (Default — I2V / FLF / 1-Click Loop)**:\n  - Drop any photo in `[M1-2]` (portrait, square, or 16:9 auto-scales in `[2-8]`).\n  - Use the LED cards on `[M1-3]` to switch: **Standard** / **1-Click Loop** (`loop_to_start=True`) / **Start->End FLF** (auto-enables `[M1-4]`).\n  - Unlink `start_image` on `[M1-3]` anytime for pure Text-to-Video.\n- **Mode 2 (FunControl Motion Transfer)**: Toggle Mode 1 OFF → Mode 2 ON in `[2-1]`.\n  - Choose `[M2-3a]` DWPose (GPU), `[M2-3b]` Canny, or **`[M2-3d]` Depth Anything V2 Small (Apache-2.0, muted by default)**.\n  - Switching to Mode 2 automatically bypasses Mode 1-only `[Option C: FETA]` and unlocks `Source Audio` in `[2-3b]`."
       ],
       "color": "#a88200",
       "bgcolor": "#382c00"
@@ -46,16 +46,16 @@
       "flags": {
         "pinned": true
       },
-      "order": 1,
+      "order": 87,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "📖 [Zone 1 Scrollbook] Wan 2.2 5B Engine · ReActor + SmartFaceBlend",
+      "title": "📖 [Zone 1 Guide] Wan 2.2 5B Engine & Options A–G",
       "properties": {
         "text": ""
       },
       "widgets_values": [
-        "## 👑 Full-Spec 5B Engine & 99% Face Identity Lock\n- **Shared Architecture Components (Click to Download)**:\n  - `[1-1]` Text Encoder: [umt5_xxl_fp8_e4m3fn_scaled.safetensors](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors) → `models/text_encoders/`\n  - `[1-2]` Wan 2.2 VAE: [wan2.2_vae.safetensors](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors) → `models/vae/`\n  - `[3-1]` Stage 1 Fast TAEW: [taew2_2.pth](https://huggingface.co/lightx2v/Autoencoders/resolve/main/taew2_2.pth) → `models/vae_approx/`\n- **Recommended Speed LoRA & Face Lock Weights**:\n  - `[1-4]` FastWan 10-Step LoRA: [Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors](https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/FastWan/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors) → `models/loras/wan5b/`\n  - `[D-1]` ReActor + CodeFormer *(disable Option D in `[2-3]` if unused)*: [inswapper_128.onnx](https://huggingface.co/datasets/Gourieff/ReActor/resolve/main/models/inswapper_128.onnx) (`models/insightface/`) · [codeformer-v0.1.0.pth](https://github.com/sczhou/CodeFormer/releases/download/v0.1.0/codeformer.pth) (`models/facerestore_models/`)\n- **🔄 Swapping / Skipping LoRAs**: Disable `FastWan` or add your own LoRAs inside `[1-4] Power Lora Loader`. If running **pure Base 5B without Fast LoRAs**, set `[2-13] KSampler` to **`20 steps / CFG 5.0 / uni_pc`** and turn **Option A (`EasyCache · CFG*`) ON**.\n- **4-Layer Facial Protection**: `[1-9]` WanVideoNAG (`4.0`) + `[1-6]` FP16 Accumulation OFF + `[Option D]` ReActor/CodeFormer + `[D-2]` `Wan22StudioSmartFaceBlend` (3D head pose & blink anti-ghosting)."
+        "## 👑 V3.0 Engine Room & ComfyUI 0.49+ Native Upgrades\n- **Shared Architecture Files**: `umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `wan2.2_vae.safetensors`, `taew2_2.pth`, **`rife_v4.26.safetensors`** (official Comfy-Org core `models/frame_interpolation/`).\n- **Options A–D**: A=`EasyCache · CFGZeroStar*` / B=`RifleX RoPE (6s+)` / C=`FETA (Mode 1)` / D=`ReActor + SmartFaceBlend`.\n- **Option E (New · ComfyUI 0.49+)**: **`BlockSparseAttention` (`spark-attn`)** — training-free sparse attention for long clips (default OFF).\n- **Option F (New · ComfyUI 0.49+)**: **`VideoDeflicker` (`raft_large_C_T_SKHT_V2-ff5fadd5.safetensors`)** — bidirectional optical-flow flicker stabilization (default OFF).\n- **Option G (New · MIT)**: **`ACE-Step 1.5 Turbo AIO`** AI BGM + External MP3/WAV loader (controlled cleanly via `[2-3b]` LED cards).\n- **License Hygiene**: Only commercially safe open weights (MIT / Apache-2.0 / BSD-3) are referenced; NC-licensed variants are excluded."
       ],
       "color": "#a88200",
       "bgcolor": "#382c00"
@@ -74,16 +74,16 @@
       "flags": {
         "pinned": true
       },
-      "order": 2,
+      "order": 88,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "📖 [Zone 2 Scrollbook] Complete Beginner Guide (2-1 · 2-2 · 2-3 · 2-8)",
+      "title": "📖 [Zone 2 Guide] V3.0 LED Cockpit & Audio Studio",
       "properties": {
         "text": ""
       },
       "widgets_values": [
-        "## 🎛️ Control Tower 1-Click Guide\n- **`[2-8]` Auto Resolution (`0.90MP · 32x Align`)**: Automatically converts any photo ratio to ~720p pixel area (`9:16 → 704×1280`, `1:1 → 960×960`; lower to `0.50` on 8GB VRAM).\n- **`[2-1]` Active Mode**: Radio-toggle **Mode 1** (single photo I2V) ↔ **Mode 2** (driving video motion transfer).\n- **`[2-2]` Stage Switch *(Default: `Stage 1 & 2 ON, Stage 3 OFF`)***:\n  - **Stage 1 (`24fps` Preview)**: Fast `TAEW` decode to verify motion & framing *(pre-Option D)*.\n  - **Stage 2 (`48fps` Master Output)**: Full `VAEDecodeTiled` + MKL color match + **`Option D` ReActor + SmartFaceBlend** + `RIFE 4.9` `48fps` output.\n  - **Stage 3 (`48fps` 2x AI Final)**: `SeedVR2 3B` `2.0x` restoration *(keep the same seed in `[2-4]`, toggle **only Stage 3 ON → Queue**, and ComfyUI caches Stage 1/2 in `0s` and runs Stage 3 alone!)*.\n- **`[2-3]` Optional Modules A/B/C/D**:\n  - **Option A (`EasyCache · CFG*`, OFF)**: Enable only when bypassing `[1-4]` FastWan for 20-step `CFG 5.0` base mode.\n  - **Option B (`RifleX RoPE`, OFF)**: Enable when `[2-9]` duration is **6s (`145f`) or longer** to prevent motion drift.\n  - **Option C (`FETA`, OFF)**: Boosts motion vitality in Mode 1 *(keep OFF in Mode 2)*.\n  - **Option D (`ReActor · CodeFormer`, ON)**: 99% face lock in Stage 2 & 3 *(disable only for non-human scenes or heavy profile turns)*."
+        "## 🎛️ V3.0 1-Click LED Cockpit & Audio Studio\n- **`[2-0]` Preset Deck (`Wan22StudioPresetDeck`)** — one click auto-toggles LoRA, Options A/B, NAG, and KSampler:\n  - **⚡ Fast 10-Step**: `10st / CFG 1.0 / euler` · FastWan ON · NAG ON · Options A/B OFF\n  - **💎 High Quality**: `20st / CFG 5.0 / uni_pc` · FastWan OFF · NAG OFF · Option A ON\n  - **🎞️ Long 6s+**: `10st / Shift 6.0` · FastWan ON · Option B (`RifleX RoPE`) ON\n  - **🔧 Custom**: reveals manual sliders for direct tuning\n- **`[2-3b]` Audio & BGM Studio (`Wan22StudioAudioRouter`, `lazy=True`)**:\n  - **🔇 Silent** (default, 0s overhead) · **🎵 AI BGM** (`ACE-Step 1.5` MIT auto ON) · **📂 My Audio** (`MP3/WAV` auto ON) · **🎥 Source Audio** *(Mode 2 videos with audio track only — auto-reverts to Silent in Mode 1)*.\n- **`[2-3]` Advanced Options**: controls Options A–F only; audio is managed exclusively in `[2-3b]`."
       ],
       "color": "#a88200",
       "bgcolor": "#382c00"
@@ -102,16 +102,16 @@
       "flags": {
         "pinned": true
       },
-      "order": 3,
+      "order": 89,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "📖 [Zone 3 Scrollbook] 3-Column Monitor Wall (Stage 1 Preview · Stage 2 Output)",
+      "title": "📖 [Zone 3 Guide] Core RIFE 4.26 · Loop Seam · Shot Handoff",
       "properties": {
         "text": ""
       },
       "widgets_values": [
-        "## 📺 Horizontal 3-Column Monitor Wall (0% Overlap)\n- **Stage 1 · Stage 2 · Stage 3** are arranged side-by-side with all `VHS_VideoCombine` players anchored at column bottoms so tall vertical previews never cover upstream nodes.\n- **⚡ Stage 1 (`24fps` Fast Draft)**: Instant `TAEW` decode to roll seeds quickly (`[2-4]` randomize re-rolls Stage 1 only).\n- **🎬 Stage 2 (`48fps` Full Master)**: `VAEDecodeTiled` → **MKL Skin Color Match** → **`[Option D]` ReActor + CodeFormer + SmartFaceBlend (24fps)** → **`RIFE 4.9`** (`48fps`). *(On RTX 30/40/50 GPUs, setting RIFE `dtype` to `float16` cuts interpolation time nearly in half.)*\n- **💡 Recommended Workflow**: Run with **`Stage 1 & 2 ON, Stage 3 OFF`**, and once you like a Stage 2 clip, keep `[2-4]` seed `fixed`, switch **`[2-2]` to Stage 3 ON only → Queue**!"
+        "## 📺 Horizontal 3-Column Monitor Wall (Zero Overlap)\n- **Stage 1 (`24fps TAEW`)**: instant framing & motion preview.\n- **Stage 2 (`48fps`, ON by default)**: full tiled VAE → MKL skin-tone match → Option D (Face Lock) → Option F (Deflicker) → **Core `FrameInterpolate` (`rife_v4.26.safetensors` — zero external interpolation pack needed!)**.\n- **`[3-7b]` Loop Seam & End-Card CTA (`Wan22StudioLoopSeamMaster`)**: `Smooth Loop (Crossfade Seam)` / `Ping-Pong` *(note: Ping-Pong doubles clip length, so audio may end before video)* / tail trim / subtle CTA overlay (default OFF = lossless pass-through).\n- **`[3-7c]` Shot Handoff (`Wan22StudioShotHandoff`)**: saves last frame PNG + metadata JSON to `output/shot_handoff/` for multi-shot chaining."
       ],
       "color": "#a88200",
       "bgcolor": "#382c00"
@@ -130,16 +130,16 @@
       "flags": {
         "pinned": true
       },
-      "order": 4,
+      "order": 90,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "📖 [Zone 4 Scrollbook] Stage 3 SeedVR2 3B INT8 AI Restore (Optional Final)",
+      "title": "📖 [Zone 4 Guide] Stage 3 SeedVR2 3B INT8 AI Restore",
       "properties": {
         "text": ""
       },
       "widgets_values": [
-        "## 👑 Stage 3: SeedVR2 3B INT8 2x AI Restore (Optional Final)\n- **Purpose**: Optional `2.0x` temporal diffusion restoration step to turn favorite Stage 2 winners into crisp 2K `48fps` masters.\n- **Staged Run *(Recommended)* vs. All-in-One**:\n  - **Staged Run**: Lock your seed from Stage 1/2, toggle **Stage 3 ON alone** in `[2-2]`, and ComfyUI skips upstream steps from RAM cache (`0s`) to run `SeedVR2` immediately.\n  - **All-in-One**: Enable **Stage 1 + 2 + 3** together to render everything automatically in one queue.\n- **Pipeline Order**: `[Option D]` face-locked `24fps` master → `ImageScaleBy` (`2.0x`) → `SeedVR2 3B INT8` restoration → CIELAB color alignment → **single-pass `RIFE 4.9` (`48fps` · 1.0x speed)**.\n- **Optional Stage 3 Model Links (Only needed when Stage 3 is ON)**:\n  - `[3-9]` [seedvr2_3b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors) → `models/diffusion_models/`\n  - `[3-10]` [seedvr2_ema_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors) → `models/vae/`"
+        "## 👑 Stage 3: Native SeedVR2 3B INT8 2x AI Restore (OFF by Default)\n- **How to Use**: lock your winning Stage 2 seed (`fixed` in `[2-4]`), then toggle **only Stage 3 ON** in `[2-2]` to skip upstream generation via cache and run 2.0x temporal restoration + **Core RIFE 4.26 (`48fps`)**.\n- **⚠️ Black-Frame Caution (Official ComfyUI Docs)**: combining `SeedVR2 3B INT8` with **FlashAttention** may output black frames. Keep attention on default SDPA/SageAttention or switch to `fp16` if affected.\n- **License**: `SeedVR2 3B INT8` (Apache-2.0)."
       ],
       "color": "#a88200",
       "bgcolor": "#382c00"
@@ -156,10 +156,11 @@
         100
       ],
       "flags": {},
-      "order": 5,
+      "order": 74,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "unet_name",
           "name": "unet_name",
           "type": "COMBO",
           "widget": {
@@ -168,6 +169,7 @@
           "link": null
         },
         {
+          "localized_name": "weight_dtype",
           "name": "weight_dtype",
           "type": "COMBO",
           "widget": {
@@ -178,6 +180,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "slot_index": 0,
@@ -222,10 +225,11 @@
         360
       ],
       "flags": {},
-      "order": 6,
+      "order": 75,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "image",
           "name": "image",
           "type": "COMBO",
           "widget": {
@@ -234,6 +238,7 @@
           "link": null
         },
         {
+          "localized_name": "upload",
           "name": "upload",
           "type": "IMAGEUPLOAD",
           "widget": {
@@ -244,6 +249,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
@@ -253,13 +259,14 @@
           ]
         },
         {
+          "localized_name": "MASK",
           "name": "MASK",
           "type": "MASK",
           "slot_index": 1,
           "links": []
         }
       ],
-      "title": "[M1-2] 📸 Source Photo Input (0.90MP Auto-Ratio)",
+      "title": "[M1-2] 📸 Start Photo (0.90MP Auto Ratio)",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -278,30 +285,35 @@
     },
     {
       "id": 403,
-      "type": "Wan22ImageToVideoLatent",
+      "type": "Wan22StudioFirstLastFrameLatent",
       "pos": [
         30,
         665
       ],
       "size": [
         840,
-        150
+        290
       ],
       "flags": {},
-      "order": 7,
+      "order": 76,
       "mode": 0,
       "inputs": [
         {
-          "localized_name": "VAE",
           "name": "vae",
           "type": "VAE",
           "link": 27
         },
         {
           "name": "start_image",
-          "shape": 7,
           "type": "IMAGE",
+          "shape": 7,
           "link": 28
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": 91
         },
         {
           "name": "width",
@@ -334,28 +346,46 @@
             "name": "batch_size"
           },
           "link": null
+        },
+        {
+          "name": "loop_to_start",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "loop_to_start"
+          },
+          "link": null
+        },
+        {
+          "name": "end_strength",
+          "type": "FLOAT",
+          "widget": {
+            "name": "end_strength"
+          },
+          "link": null
         }
       ],
       "outputs": [
         {
-          "name": "LATENT",
+          "name": "latent",
           "type": "LATENT",
+          "slot_index": 0,
           "links": [
             48
           ]
         }
       ],
-      "title": "[M1-3] Wan 2.2 Image-to-Video Latent",
+      "title": "[M1-3] Wan 2.2 FLF · 1-Click Loop Latent",
       "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.3.46",
-        "Node name for S&R": "Wan22ImageToVideoLatent"
+        "Node name for S&R": "Wan22StudioFirstLastFrameLatent",
+        "cnr_id": "comfy-core"
       },
       "widgets_values": [
         704,
         1280,
         121,
-        1
+        1,
+        false,
+        1.0
       ],
       "widgets_values_named": {
         "width": 704,
@@ -371,14 +401,14 @@
       "type": "UnetLoaderGGUF",
       "pos": [
         30,
-        1005
+        1485
       ],
       "size": [
         840,
         80
       ],
       "flags": {},
-      "order": 8,
+      "order": 78,
       "mode": 2,
       "inputs": [
         {
@@ -393,6 +423,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "slot_index": 0,
@@ -428,14 +459,14 @@
       "type": "VHS_LoadVideo",
       "pos": [
         30,
-        1145
+        1625
       ],
       "size": [
         840,
         370
       ],
       "flags": {},
-      "order": 9,
+      "order": 79,
       "mode": 2,
       "inputs": [
         {
@@ -528,12 +559,14 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
             32,
-            33
+            33,
+            92
           ]
         },
         {
@@ -547,7 +580,9 @@
           "name": "audio",
           "type": "AUDIO",
           "slot_index": 2,
-          "links": []
+          "links": [
+            113
+          ]
         },
         {
           "localized_name": "video_info",
@@ -556,7 +591,7 @@
           "links": []
         }
       ],
-      "title": "[M2-2] 🎥 Driving Reference Video (24fps · Audio)",
+      "title": "[M2-2] 🎥 Driving Video (24fps · Optional Audio)",
       "properties": {
         "cnr_id": "comfyui-videohelpersuite",
         "ver": "4d907bee61e92c2e65af3bd6383a4e4d356126d1",
@@ -602,14 +637,14 @@
       "type": "DWPreprocessor",
       "pos": [
         30,
-        1575
+        2055
       ],
       "size": [
         840,
         265
       ],
       "flags": {},
-      "order": 10,
+      "order": 80,
       "mode": 2,
       "inputs": [
         {
@@ -690,7 +725,7 @@
           "links": []
         }
       ],
-      "title": "[M2-3a] 🦴 DWPose Skeleton Extract (Canny Fallback: Ctrl+M)",
+      "title": "[M2-3a] 🦴 DWPose Skeleton (GPU · Mute for Canny)",
       "properties": {
         "Node name for S&R": "DWPreprocessor"
       },
@@ -711,22 +746,24 @@
       "type": "Canny",
       "pos": [
         30,
-        1900
+        2380
       ],
       "size": [
         400,
         155
       ],
       "flags": {},
-      "order": 11,
+      "order": 81,
       "mode": 2,
       "inputs": [
         {
+          "localized_name": "image",
           "name": "image",
           "type": "IMAGE",
           "link": 33
         },
         {
+          "localized_name": "low_threshold",
           "name": "low_threshold",
           "type": "FLOAT",
           "widget": {
@@ -735,6 +772,7 @@
           "link": null
         },
         {
+          "localized_name": "high_threshold",
           "name": "high_threshold",
           "type": "FLOAT",
           "widget": {
@@ -745,6 +783,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
@@ -775,14 +814,14 @@
       "type": "Any Switch (rgthree)",
       "pos": [
         470,
-        1900
+        2380
       ],
       "size": [
         400,
         155
       ],
       "flags": {},
-      "order": 12,
+      "order": 84,
       "mode": 2,
       "inputs": [
         {
@@ -801,7 +840,7 @@
           "dir": 3,
           "name": "any_03",
           "type": "IMAGE",
-          "link": null
+          "link": 93
         },
         {
           "dir": 3,
@@ -828,7 +867,7 @@
           ]
         }
       ],
-      "title": "[M2-3c] 🔀 Control Map Selector (DWPose ↔ Canny)",
+      "title": "[M2-3c] 🔀 Control Map (DWPose ↔ Canny ↔ Depth)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "d7297b42f0fa78bec1c0411478f887423c249502",
@@ -842,17 +881,18 @@
       "type": "LoadImage",
       "pos": [
         30,
-        2115
+        2595
       ],
       "size": [
         400,
         480
       ],
       "flags": {},
-      "order": 13,
+      "order": 82,
       "mode": 2,
       "inputs": [
         {
+          "localized_name": "image",
           "name": "image",
           "type": "COMBO",
           "widget": {
@@ -861,6 +901,7 @@
           "link": null
         },
         {
+          "localized_name": "upload",
           "name": "upload",
           "type": "IMAGEUPLOAD",
           "widget": {
@@ -871,6 +912,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
@@ -880,13 +922,14 @@
           ]
         },
         {
+          "localized_name": "MASK",
           "name": "MASK",
           "type": "MASK",
           "slot_index": 1,
           "links": []
         }
       ],
-      "title": "[M2-4] 👤 Target Character Start Photo",
+      "title": "[M2-4] 👤 Character Start Photo",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -908,22 +951,24 @@
       "type": "Wan22FunControlToVideo",
       "pos": [
         470,
-        2115
+        2595
       ],
       "size": [
         400,
         310
       ],
       "flags": {},
-      "order": 14,
+      "order": 83,
       "mode": 2,
       "inputs": [
         {
+          "localized_name": "positive",
           "name": "positive",
           "type": "CONDITIONING",
           "link": 36
         },
         {
+          "localized_name": "negative",
           "name": "negative",
           "type": "CONDITIONING",
           "link": 37
@@ -935,18 +980,21 @@
           "link": 38
         },
         {
+          "localized_name": "ref_image",
           "name": "ref_image",
           "shape": 7,
           "type": "IMAGE",
           "link": 39
         },
         {
+          "localized_name": "control_video",
           "name": "control_video",
           "shape": 7,
           "type": "IMAGE",
           "link": 40
         },
         {
+          "localized_name": "width",
           "name": "width",
           "type": "INT",
           "widget": {
@@ -955,6 +1003,7 @@
           "link": 41
         },
         {
+          "localized_name": "height",
           "name": "height",
           "type": "INT",
           "widget": {
@@ -963,6 +1012,7 @@
           "link": 42
         },
         {
+          "localized_name": "length",
           "name": "length",
           "type": "INT",
           "widget": {
@@ -971,6 +1021,7 @@
           "link": 43
         },
         {
+          "localized_name": "batch_size",
           "name": "batch_size",
           "type": "INT",
           "widget": {
@@ -981,6 +1032,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "positive",
           "name": "positive",
           "type": "CONDITIONING",
           "slot_index": 0,
@@ -989,6 +1041,7 @@
           ]
         },
         {
+          "localized_name": "negative",
           "name": "negative",
           "type": "CONDITIONING",
           "slot_index": 1,
@@ -997,6 +1050,7 @@
           ]
         },
         {
+          "localized_name": "latent",
           "name": "latent",
           "type": "LATENT",
           "slot_index": 2,
@@ -1038,10 +1092,11 @@
         140
       ],
       "flags": {},
-      "order": 15,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "clip_name",
           "name": "clip_name",
           "type": "COMBO",
           "widget": {
@@ -1050,6 +1105,7 @@
           "link": null
         },
         {
+          "localized_name": "type",
           "name": "type",
           "type": "COMBO",
           "widget": {
@@ -1058,6 +1114,7 @@
           "link": null
         },
         {
+          "localized_name": "device",
           "name": "device",
           "shape": 7,
           "type": "COMBO",
@@ -1116,10 +1173,11 @@
         140
       ],
       "flags": {},
-      "order": 16,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "vae_name",
           "name": "vae_name",
           "type": "COMBO",
           "widget": {
@@ -1141,7 +1199,7 @@
           ]
         }
       ],
-      "title": "[1-2] 🎞️ Wan 2.2 16×16×4 VAE",
+      "title": "[1-2] 🎞️ Wan 2.2 Dedicated 16×16×4 VAE",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -1175,7 +1233,7 @@
         155
       ],
       "flags": {},
-      "order": 17,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -1221,7 +1279,7 @@
           ]
         }
       ],
-      "title": "[1-3] 🔀 Model Switch (Base 5B ↔ FunControl 5B)",
+      "title": "[1-3] 🔀 Model Switch (Standard 5B ↔ FunControl 5B)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "d7297b42f0fa78bec1c0411478f887423c249502",
@@ -1242,7 +1300,7 @@
         200
       ],
       "flags": {},
-      "order": 18,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -1279,7 +1337,7 @@
           ]
         }
       ],
-      "title": "[1-4] ⚡ Fast LoRA Rack (FastWan 0.70)",
+      "title": "[1-4] ⚡ Speed LoRA Rack (FastWan 0.70)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "1.0.2509092031",
@@ -1336,15 +1394,17 @@
         95
       ],
       "flags": {},
-      "order": 19,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "model",
           "name": "model",
           "type": "MODEL",
           "link": 5
         },
         {
+          "localized_name": "shift",
           "name": "shift",
           "type": "FLOAT",
           "widget": {
@@ -1355,6 +1415,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "slot_index": 0,
@@ -1390,7 +1451,7 @@
         95
       ],
       "flags": {},
-      "order": 20,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -1417,7 +1478,7 @@
           ]
         }
       ],
-      "title": "[1-6] 🔥 FP16 Accumulation (OFF = Max Precision)",
+      "title": "[1-6] 🔥 FP16 Accumulation (Precision OFF)",
       "properties": {
         "Node name for S&R": "ModelPatchTorchSettings"
       },
@@ -1442,7 +1503,7 @@
         120
       ],
       "flags": {},
-      "order": 21,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -1473,10 +1534,11 @@
       ],
       "outputs": [
         {
+          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            8
+            94
           ]
         }
       ],
@@ -1509,7 +1571,7 @@
         120
       ],
       "flags": {},
-      "order": 22,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -1544,7 +1606,7 @@
           ]
         }
       ],
-      "title": "[1-8] 🛡️ 12GB VRAM Guard (Chunk FFN)",
+      "title": "[1-8] 🛡️ Memory Guard (Chunk FFN)",
       "properties": {
         "Node name for S&R": "WanChunkFeedForward"
       },
@@ -1571,7 +1633,7 @@
         210
       ],
       "flags": {},
-      "order": 23,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -1637,7 +1699,7 @@
           ]
         }
       ],
-      "title": "[1-9] ✨ WanVideoNAG (Negative Prompt @ CFG=1.0 · Scale 4.0)",
+      "title": "[1-9] ✨ WanVideoNAG (CFG=1.0 Negative · Safe 4.0)",
       "properties": {
         "Node name for S&R": "WanVideoNAG"
       },
@@ -1670,7 +1732,7 @@
         85
       ],
       "flags": {},
-      "order": 24,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -1682,6 +1744,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "links": [
@@ -1689,7 +1752,7 @@
           ]
         }
       ],
-      "title": "[1-10] 🛑 Fast Terminate Patch (FastTerminate)",
+      "title": "[1-10] 🛑 Fast Terminate Patch (Bleh)",
       "properties": {
         "cnr_id": "comfyui-bleh",
         "ver": "0.2.1",
@@ -1710,7 +1773,7 @@
         175
       ],
       "flags": {},
-      "order": 25,
+      "order": 11,
       "mode": 4,
       "inputs": [
         {
@@ -1761,7 +1824,7 @@
           ]
         }
       ],
-      "title": "[A-1] EasyCache (Native ComfyUI)",
+      "title": "[A-1] EasyCache (Core ComfyUI)",
       "properties": {
         "Node name for S&R": "EasyCache"
       },
@@ -1792,7 +1855,7 @@
         145
       ],
       "flags": {},
-      "order": 26,
+      "order": 12,
       "mode": 4,
       "inputs": [
         {
@@ -1854,7 +1917,7 @@
         120
       ],
       "flags": {},
-      "order": 27,
+      "order": 13,
       "mode": 4,
       "inputs": [
         {
@@ -1886,7 +1949,7 @@
           ]
         }
       ],
-      "title": "[B-1] RifleX RoPE (Long-Clip Drift Guard)",
+      "title": "[B-1] RifleX RoPE (Long-Clip Loop Guard)",
       "properties": {
         "Node name for S&R": "ApplyRifleXRoPE_WanVideo"
       },
@@ -1911,7 +1974,7 @@
         120
       ],
       "flags": {},
-      "order": 28,
+      "order": 14,
       "mode": 4,
       "inputs": [
         {
@@ -1943,7 +2006,7 @@
           ]
         }
       ],
-      "title": "[C-1] Enhance-A-Video FETA (TI2V Only)",
+      "title": "[C-1] Enhance-A-Video FETA (Mode 1)",
       "properties": {
         "Node name for S&R": "WanVideoEnhanceAVideoKJ"
       },
@@ -1968,7 +2031,7 @@
         365
       ],
       "flags": {},
-      "order": 29,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -2099,7 +2162,7 @@
           "links": []
         }
       ],
-      "title": "[D-1] 👤 ReActor + CodeFormer (99% Face Lock)",
+      "title": "[D-1] 👤 ReActor + CodeFormer (Identity Lock)",
       "properties": {
         "Node name for S&R": "ReActorFaceSwap",
         "models": [
@@ -2149,14 +2212,14 @@
       "type": "Fast Groups Muter (rgthree)",
       "pos": [
         2090,
-        85
+        735
       ],
       "size": [
         440,
         185
       ],
       "flags": {},
-      "order": 30,
+      "order": 33,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2185,14 +2248,14 @@
       "type": "Fast Groups Bypasser (rgthree)",
       "pos": [
         2570,
-        85
+        735
       ],
       "size": [
         440,
         185
       ],
       "flags": {},
-      "order": 31,
+      "order": 34,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2221,14 +2284,14 @@
       "type": "Fast Groups Bypasser (rgthree)",
       "pos": [
         3050,
-        85
+        735
       ],
       "size": [
         440,
-        185
+        240
       ],
       "flags": {},
-      "order": 32,
+      "order": 35,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2238,10 +2301,10 @@
           "links": []
         }
       ],
-      "title": "[2-3] 🧪 Optional Modules (Options A/B/C/D)",
+      "title": "[2-3] 🧪 Advanced Options (Option A–F)",
       "properties": {
         "matchColors": "",
-        "matchTitle": "Option A|Option B|Option C|Option D",
+        "matchTitle": "Option A|Option B|Option C|Option D|Option E|Option F",
         "showNav": true,
         "showAllGraphs": true,
         "sort": "position",
@@ -2257,14 +2320,14 @@
       "type": "easy seed",
       "pos": [
         2090,
-        330
+        1040
       ],
       "size": [
         1400,
         135
       ],
       "flags": {},
-      "order": 33,
+      "order": 47,
       "mode": 0,
       "inputs": [
         {
@@ -2285,11 +2348,13 @@
           "slot_index": 0,
           "links": [
             53,
-            79
+            79,
+            102,
+            103
           ]
         }
       ],
-      "title": "[2-4] 🎲 Seed Control (fixed / randomize for Stage 1 roll)",
+      "title": "[2-4] 🎲 Seed Controller (Fixed = Cached Jump)",
       "properties": {
         "cnr_id": "comfyui-easy-use",
         "ver": "1.3.1",
@@ -2313,16 +2378,25 @@
       "type": "PrimitiveStringMultiline",
       "pos": [
         2090,
-        525
+        1235
       ],
       "size": [
         860,
         340
       ],
       "flags": {},
-      "order": 34,
+      "order": 30,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
       "outputs": [
         {
           "name": "STRING",
@@ -2339,11 +2413,8 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "Keep the exact facial features and appearance of the original person, looking naturally at the camera with a gentle smile, hair swaying softly in the breeze, smooth eye movement, cinematic lighting, ultra-detailed realistic 8k"
+        "Cinematic natural light portrait video, gentle wind swaying hair softly, natural blinking and subtle warm smile, smooth organic breathing, calm atmospheric depth of field, high detail, crisp filmic color grading"
       ],
-      "widgets_values_named": {
-        "value": "Keep the exact facial features and appearance of the original person, looking naturally at the camera with a gentle smile, hair swaying softly in the breeze, smooth eye movement, cinematic lighting, ultra-detailed realistic 8k"
-      },
       "color": "#232",
       "bgcolor": "#353"
     },
@@ -2352,14 +2423,14 @@
       "type": "CLIPTextEncode",
       "pos": [
         2990,
-        525
+        1235
       ],
       "size": [
         500,
         110
       ],
       "flags": {},
-      "order": 35,
+      "order": 31,
       "mode": 0,
       "inputs": [
         {
@@ -2369,6 +2440,7 @@
           "link": 19
         },
         {
+          "localized_name": "text",
           "name": "text",
           "type": "STRING",
           "widget": {
@@ -2379,6 +2451,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "CONDITIONING",
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "slot_index": 0,
@@ -2388,7 +2461,7 @@
           ]
         }
       ],
-      "title": "[2-6] 🔗 Positive Encoder (Shared)",
+      "title": "[2-6] 🔗 Positive Text Encoder (Shared)",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -2408,14 +2481,14 @@
       "type": "ImageScaleToTotalPixels",
       "pos": [
         2990,
-        695
+        1405
       ],
       "size": [
         500,
         130
       ],
       "flags": {},
-      "order": 36,
+      "order": 37,
       "mode": 0,
       "inputs": [
         {
@@ -2458,7 +2531,7 @@
           ]
         }
       ],
-      "title": "[2-8] 📐 Auto Resolution (0.90MP · 32x Align)",
+      "title": "[2-8] 📐 Auto Ratio Scale (0.90MP · Align 32)",
       "properties": {
         "Node name for S&R": "ImageScaleToTotalPixels"
       },
@@ -2480,14 +2553,14 @@
       "type": "easy int",
       "pos": [
         2990,
-        885
+        1595
       ],
       "size": [
         500,
         85
       ],
       "flags": {},
-      "order": 37,
+      "order": 38,
       "mode": 0,
       "inputs": [
         {
@@ -2506,11 +2579,13 @@
           "name": "int",
           "type": "INT",
           "links": [
-            26
+            26,
+            99,
+            114
           ]
         }
       ],
-      "title": "[2-9] ⏱️ Video Length (Seconds · 5s=121f)",
+      "title": "[2-9] ⏱️ Duration Seconds (Default 5s)",
       "properties": {
         "cnr_id": "comfyui-easy-use",
         "ver": "1.3.1",
@@ -2530,14 +2605,14 @@
       "type": "CLIPTextEncode",
       "pos": [
         2090,
-        925
+        1635
       ],
       "size": [
         860,
         280
       ],
       "flags": {},
-      "order": 38,
+      "order": 32,
       "mode": 0,
       "inputs": [
         {
@@ -2547,6 +2622,7 @@
           "link": 20
         },
         {
+          "localized_name": "text",
           "name": "text",
           "type": "STRING",
           "widget": {
@@ -2557,6 +2633,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "CONDITIONING",
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "slot_index": 0,
@@ -2567,7 +2644,7 @@
           ]
         }
       ],
-      "title": "[2-7] 🚫 Negative Prompt (Active via WanVideoNAG @ CFG=1.0)",
+      "title": "[2-7] 🚫 Negative Prompt (Active via WanVideoNAG)",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -2587,7 +2664,7 @@
       "type": "GetImageSize",
       "pos": [
         2990,
-        1035
+        1745
       ],
       "size": [
         500,
@@ -2596,7 +2673,7 @@
       "flags": {
         "collapsed": true
       },
-      "order": 39,
+      "order": 40,
       "mode": 0,
       "inputs": [
         {
@@ -2631,7 +2708,7 @@
           "links": []
         }
       ],
-      "title": "[2-10a] Auto Width & Height Extract",
+      "title": "[2-10a] 📏 Get Scaled Width & Height",
       "properties": {
         "Node name for S&R": "GetImageSize"
       }
@@ -2641,7 +2718,7 @@
       "type": "MathExpression|pysssss",
       "pos": [
         2990,
-        1135
+        1845
       ],
       "size": [
         500,
@@ -2650,7 +2727,7 @@
       "flags": {
         "collapsed": true
       },
-      "order": 40,
+      "order": 43,
       "mode": 0,
       "inputs": [
         {
@@ -2686,6 +2763,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "INT",
           "name": "INT",
           "type": "INT",
           "slot_index": 0,
@@ -2695,12 +2773,13 @@
           ]
         },
         {
+          "localized_name": "FLOAT",
           "name": "FLOAT",
           "type": "FLOAT",
           "links": []
         }
       ],
-      "title": "[2-10b] Frame Count (Sec×24+1)",
+      "title": "[2-10b] 🧮 Frame Formula (4n+1: 24*s + 1)",
       "properties": {
         "cnr_id": "ComfyUI-Custom-Scripts",
         "ver": "609f3afaa74b2f88ef9ce8d939626065e3247469",
@@ -2718,7 +2797,7 @@
       "type": "Any Switch (rgthree)",
       "pos": [
         2090,
-        1270
+        1980
       ],
       "size": [
         680,
@@ -2773,7 +2852,7 @@
           ]
         }
       ],
-      "title": "[2-11] 🔀 Ref Image Selector (Mode 1 ↔ Mode 2)",
+      "title": "[2-11a] 🔀 Model Source (Mode 2 Priority ↔ Shared)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "d7297b42f0fa78bec1c0411478f887423c249502",
@@ -2787,7 +2866,7 @@
       "type": "Any Switch (rgthree)",
       "pos": [
         2810,
-        1270
+        1980
       ],
       "size": [
         680,
@@ -2842,7 +2921,7 @@
           ]
         }
       ],
-      "title": "[2-12] 🔀 Latent Selector (Mode 1 ↔ Mode 2)",
+      "title": "[2-11b] 🔀 Latent Source (Mode 2 Priority ↔ Mode 1)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "d7297b42f0fa78bec1c0411478f887423c249502",
@@ -2856,14 +2935,14 @@
       "type": "Any Switch (rgthree)",
       "pos": [
         2090,
-        1485
+        2195
       ],
       "size": [
         680,
         155
       ],
       "flags": {},
-      "order": 43,
+      "order": 44,
       "mode": 0,
       "inputs": [
         {
@@ -2909,7 +2988,7 @@
           ]
         }
       ],
-      "title": "[2-12a] 🔀 Positive Cond Selector (Mode 2 Priority ↔ Shared)",
+      "title": "[2-12a] 🔀 Positive Cond (Mode 2 Priority ↔ Shared)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "d7297b42f0fa78bec1c0411478f887423c249502",
@@ -2923,14 +3002,14 @@
       "type": "Any Switch (rgthree)",
       "pos": [
         2810,
-        1485
+        2195
       ],
       "size": [
         680,
         155
       ],
       "flags": {},
-      "order": 44,
+      "order": 45,
       "mode": 0,
       "inputs": [
         {
@@ -2976,7 +3055,7 @@
           ]
         }
       ],
-      "title": "[2-12b] 🔀 Negative Cond Selector (Mode 2 Priority ↔ Shared)",
+      "title": "[2-12b] 🔀 Negative Cond (Mode 2 Priority ↔ Shared)",
       "properties": {
         "cnr_id": "rgthree-comfy",
         "ver": "d7297b42f0fa78bec1c0411478f887423c249502",
@@ -2990,37 +3069,42 @@
       "type": "KSampler",
       "pos": [
         2090,
-        1700
+        2410
       ],
       "size": [
         1400,
         560
       ],
       "flags": {},
-      "order": 45,
+      "order": 39,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "model",
           "name": "model",
           "type": "MODEL",
           "link": 18
         },
         {
+          "localized_name": "positive",
           "name": "positive",
           "type": "CONDITIONING",
           "link": 50
         },
         {
+          "localized_name": "negative",
           "name": "negative",
           "type": "CONDITIONING",
           "link": 51
         },
         {
+          "localized_name": "latent_image",
           "name": "latent_image",
           "type": "LATENT",
           "link": 52
         },
         {
+          "localized_name": "seed",
           "name": "seed",
           "type": "INT",
           "widget": {
@@ -3029,6 +3113,7 @@
           "link": 53
         },
         {
+          "localized_name": "steps",
           "name": "steps",
           "type": "INT",
           "widget": {
@@ -3046,6 +3131,7 @@
           "link": null
         },
         {
+          "localized_name": "sampler_name",
           "name": "sampler_name",
           "type": "COMBO",
           "widget": {
@@ -3054,6 +3140,7 @@
           "link": null
         },
         {
+          "localized_name": "scheduler",
           "name": "scheduler",
           "type": "COMBO",
           "widget": {
@@ -3062,6 +3149,7 @@
           "link": null
         },
         {
+          "localized_name": "denoise",
           "name": "denoise",
           "type": "FLOAT",
           "widget": {
@@ -3072,6 +3160,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "LATENT",
           "name": "LATENT",
           "type": "LATENT",
           "slot_index": 0,
@@ -3081,7 +3170,7 @@
           ]
         }
       ],
-      "title": "[2-13] 🎬 Wan 2.2 Master Sampler (10 Steps · CFG 1.0 · euler/simple)",
+      "title": "[2-13] ⚡ Master Sampler (10st / CFG 1.0 / euler)",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -3120,7 +3209,7 @@
         110
       ],
       "flags": {},
-      "order": 46,
+      "order": 49,
       "mode": 0,
       "inputs": [
         {
@@ -3150,6 +3239,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
@@ -3157,7 +3247,7 @@
           ]
         }
       ],
-      "title": "[3-1] ⚡ TAEW Ultra-Fast Preview Decoder",
+      "title": "[3-1] ⚡ TAEW Fast Preview Decoder",
       "properties": {
         "cnr_id": "comfyui-bleh",
         "ver": "0.2.1",
@@ -3193,7 +3283,7 @@
         440
       ],
       "flags": {},
-      "order": 47,
+      "order": 48,
       "mode": 0,
       "inputs": [
         {
@@ -3330,7 +3420,7 @@
       "widgets_values": {
         "frame_rate": 24,
         "loop_count": 0,
-        "filename_prefix": "Wan22_Video_Studio/stage1_preview_24fps",
+        "filename_prefix": "Stage1_Preview/Wan22_v30_preview",
         "format": "video/h264-mp4",
         "pix_fmt": "yuv420p",
         "crf": 19,
@@ -3347,7 +3437,7 @@
       "widgets_values_named": {
         "frame_rate": 24,
         "loop_count": 0,
-        "filename_prefix": "Wan22_Video_Studio/stage1_preview_24fps",
+        "filename_prefix": "Stage1_Preview/Wan22_v30_preview",
         "format": "video/h264-mp4",
         "pix_fmt": "yuv420p",
         "crf": 19,
@@ -3376,7 +3466,7 @@
         80
       ],
       "flags": {},
-      "order": 48,
+      "order": 50,
       "mode": 0,
       "inputs": [
         {
@@ -3397,7 +3487,7 @@
           ]
         }
       ],
-      "title": "[3-3] 🧹 VRAM Cleanup (Pre-Decode)",
+      "title": "[3-3] 🧹 Memory Cleanup (Before Decode)",
       "properties": {
         "cnr_id": "comfyui-easy-use",
         "ver": "b0b47ca1372117fce575d9e744655344ebff6bef",
@@ -3418,10 +3508,11 @@
         175
       ],
       "flags": {},
-      "order": 49,
+      "order": 51,
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "samples",
           "name": "samples",
           "type": "LATENT",
           "link": 57
@@ -3433,6 +3524,7 @@
           "link": 58
         },
         {
+          "localized_name": "tile_size",
           "name": "tile_size",
           "type": "INT",
           "widget": {
@@ -3441,6 +3533,7 @@
           "link": null
         },
         {
+          "localized_name": "overlap",
           "name": "overlap",
           "type": "INT",
           "widget": {
@@ -3449,6 +3542,7 @@
           "link": null
         },
         {
+          "localized_name": "temporal_size",
           "name": "temporal_size",
           "type": "INT",
           "widget": {
@@ -3457,6 +3551,7 @@
           "link": null
         },
         {
+          "localized_name": "temporal_overlap",
           "name": "temporal_overlap",
           "type": "INT",
           "widget": {
@@ -3467,6 +3562,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
@@ -3475,7 +3571,7 @@
           ]
         }
       ],
-      "title": "[3-4] 🎞️ Full Wan 2.2 Tiled VAE Decode",
+      "title": "[3-4] 🎞️ Wan 2.2 Tiled VAE Decode",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -3510,7 +3606,7 @@
       "flags": {
         "collapsed": true
       },
-      "order": 50,
+      "order": 52,
       "mode": 0,
       "inputs": [
         {
@@ -3540,6 +3636,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
@@ -3548,7 +3645,7 @@
           ]
         }
       ],
-      "title": "[3-5] 🎨 Reference Frame 0 Extract",
+      "title": "[3-5] 🎨 Extract Reference Frame 0",
       "properties": {
         "cnr_id": "comfyui_essentials",
         "ver": "1.1.0",
@@ -3575,7 +3672,7 @@
         145
       ],
       "flags": {},
-      "order": 51,
+      "order": 53,
       "mode": 0,
       "inputs": [
         {
@@ -3629,7 +3726,7 @@
           ]
         }
       ],
-      "title": "[3-6] 💎 Skin Tone Color Match (MKL · 24fps Master)",
+      "title": "[3-6] 💎 Skin Tone Match (MKL · 24fps Master)",
       "properties": {
         "cnr_id": "comfyui-easy-use",
         "ver": "1.3.1",
@@ -3650,110 +3747,34 @@
     },
     {
       "id": 307,
-      "type": "RIFE VFI",
+      "type": "FrameInterpolate",
       "pos": [
         4480,
-        765
+        865
       ],
       "size": [
         800,
-        315
+        120
       ],
       "flags": {},
-      "order": 52,
+      "order": 54,
       "mode": 0,
       "inputs": [
         {
-          "localized_name": "frames",
-          "name": "frames",
+          "name": "interp_model",
+          "type": "INTERP_MODEL",
+          "link": 117
+        },
+        {
+          "name": "images",
           "type": "IMAGE",
           "link": 64
         },
         {
-          "localized_name": "optional_interpolation_states",
-          "name": "optional_interpolation_states",
-          "shape": 7,
-          "type": "INTERPOLATION_STATES",
-          "link": null
-        },
-        {
-          "localized_name": "ckpt_name",
-          "name": "ckpt_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "ckpt_name"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "clear_cache_after_n_frames",
-          "name": "clear_cache_after_n_frames",
-          "type": "INT",
-          "widget": {
-            "name": "clear_cache_after_n_frames"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "multiplier",
           "name": "multiplier",
           "type": "INT",
           "widget": {
             "name": "multiplier"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "fast_mode",
-          "name": "fast_mode",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "fast_mode"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "ensemble",
-          "name": "ensemble",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "ensemble"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "scale_factor",
-          "name": "scale_factor",
-          "type": "COMBO",
-          "widget": {
-            "name": "scale_factor"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "dtype",
-          "name": "dtype",
-          "type": "COMBO",
-          "widget": {
-            "name": "dtype"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "torch_compile",
-          "name": "torch_compile",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "torch_compile"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "batch_size",
-          "name": "batch_size",
-          "type": "INT",
-          "widget": {
-            "name": "batch_size"
           },
           "link": null
         }
@@ -3764,26 +3785,17 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            65
+            118
           ]
         }
       ],
-      "title": "[3-7] 🌊 RIFE 4.9 Interpolation (24→48fps)",
+      "title": "[3-7] 🌊 Core RIFE 4.26 Interpolate (24→48fps)",
       "properties": {
-        "cnr_id": "comfyui-frame-interpolation",
-        "ver": "1.0.7",
-        "Node name for S&R": "RIFE VFI"
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "FrameInterpolate"
       },
       "widgets_values": [
-        "rife49.pth",
-        10,
-        2,
-        true,
-        true,
-        1,
-        "float32",
-        false,
-        1
+        2
       ],
       "widgets_values_named": {
         "ckpt_name": "rife49.pth",
@@ -3804,14 +3816,14 @@
       "type": "VHS_VideoCombine",
       "pos": [
         4480,
-        1140
+        1670
       ],
       "size": [
         800,
-        660
+        680
       ],
       "flags": {},
-      "order": 53,
+      "order": 0,
       "mode": 0,
       "inputs": [
         {
@@ -3825,7 +3837,7 @@
           "name": "audio",
           "shape": 7,
           "type": "AUDIO",
-          "link": null
+          "link": 115
         },
         {
           "localized_name": "meta_batch",
@@ -3939,7 +3951,7 @@
           "links": []
         }
       ],
-      "title": "[3-8] 📺 Stage 2 Output (48fps)",
+      "title": "[3-8] 📺 Stage 2 Master Sample (48fps)",
       "properties": {
         "cnr_id": "comfyui-videohelpersuite",
         "ver": "1.7.2",
@@ -3948,7 +3960,7 @@
       "widgets_values": {
         "frame_rate": 48,
         "loop_count": 0,
-        "filename_prefix": "Wan22_Video_Studio/stage2_sample_48fps",
+        "filename_prefix": "Stage2_Master/Wan22_v30_48fps",
         "format": "video/h264-mp4",
         "pix_fmt": "yuv420p",
         "crf": 18,
@@ -3965,7 +3977,7 @@
       "widgets_values_named": {
         "frame_rate": 48,
         "loop_count": 0,
-        "filename_prefix": "Wan22_Video_Studio/stage2_sample_48fps",
+        "filename_prefix": "Stage2_Master/Wan22_v30_48fps",
         "format": "video/h264-mp4",
         "pix_fmt": "yuv420p",
         "crf": 18,
@@ -3994,10 +4006,11 @@
         115
       ],
       "flags": {},
-      "order": 54,
+      "order": 56,
       "mode": 4,
       "inputs": [
         {
+          "localized_name": "unet_name",
           "name": "unet_name",
           "type": "COMBO",
           "widget": {
@@ -4006,6 +4019,7 @@
           "link": null
         },
         {
+          "localized_name": "weight_dtype",
           "name": "weight_dtype",
           "type": "COMBO",
           "widget": {
@@ -4016,6 +4030,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "slot_index": 0,
@@ -4059,10 +4074,11 @@
         115
       ],
       "flags": {},
-      "order": 55,
+      "order": 61,
       "mode": 4,
       "inputs": [
         {
+          "localized_name": "vae_name",
           "name": "vae_name",
           "type": "COMBO",
           "widget": {
@@ -4115,7 +4131,7 @@
         85
       ],
       "flags": {},
-      "order": 56,
+      "order": 58,
       "mode": 4,
       "inputs": [
         {
@@ -4136,7 +4152,7 @@
           ]
         }
       ],
-      "title": "[3-11] 🧹 VRAM Cleanup (Pre-SeedVR2)",
+      "title": "[3-11] 🧹 Memory Cleanup (Before SeedVR2)",
       "properties": {
         "cnr_id": "comfyui-easy-use",
         "ver": "b0b47ca1372117fce575d9e744655344ebff6bef",
@@ -4193,7 +4209,7 @@
           ]
         }
       ],
-      "title": "[3-12] 📐 2x Target Scale (2.0x)",
+      "title": "[3-12] 📐 2.0x Target Resize (Lanczos)",
       "properties": {
         "Node name for S&R": "ImageScaleBy"
       },
@@ -4220,7 +4236,7 @@
         80
       ],
       "flags": {},
-      "order": 58,
+      "order": 62,
       "mode": 4,
       "inputs": [
         {
@@ -4240,7 +4256,7 @@
           ]
         }
       ],
-      "title": "[3-13] SeedVR2 Input Padding",
+      "title": "[3-13] SeedVR2 Input Preprocess",
       "properties": {
         "Node name for S&R": "SeedVR2Preprocess",
         "cnr_id": "comfy-core",
@@ -4261,7 +4277,7 @@
         175
       ],
       "flags": {},
-      "order": 59,
+      "order": 63,
       "mode": 4,
       "inputs": [
         {
@@ -4323,7 +4339,7 @@
           ]
         }
       ],
-      "title": "[3-14] SeedVR2 Tiled Encoder",
+      "title": "[3-14] SeedVR2 Tiled VAE Encode",
       "properties": {
         "Node name for S&R": "VAEEncodeTiled",
         "cnr_id": "comfy-core",
@@ -4356,7 +4372,7 @@
         130
       ],
       "flags": {},
-      "order": 60,
+      "order": 64,
       "mode": 4,
       "inputs": [
         {
@@ -4404,7 +4420,7 @@
           ]
         }
       ],
-      "title": "[3-15] ✂️ Auto VRAM Split (TemporalChunk)",
+      "title": "[3-15] ✂️ Auto Temporal Chunking",
       "properties": {
         "Node name for S&R": "SeedVR2TemporalChunk",
         "cnr_id": "comfy-core",
@@ -4433,7 +4449,7 @@
         110
       ],
       "flags": {},
-      "order": 61,
+      "order": 65,
       "mode": 4,
       "inputs": [
         {
@@ -4489,30 +4505,35 @@
         285
       ],
       "flags": {},
-      "order": 62,
+      "order": 66,
       "mode": 4,
       "inputs": [
         {
+          "localized_name": "model",
           "name": "model",
           "type": "MODEL",
           "link": 75
         },
         {
+          "localized_name": "positive",
           "name": "positive",
           "type": "CONDITIONING",
           "link": 76
         },
         {
+          "localized_name": "negative",
           "name": "negative",
           "type": "CONDITIONING",
           "link": 77
         },
         {
+          "localized_name": "latent_image",
           "name": "latent_image",
           "type": "LATENT",
           "link": 78
         },
         {
+          "localized_name": "seed",
           "name": "seed",
           "type": "INT",
           "widget": {
@@ -4521,6 +4542,7 @@
           "link": 79
         },
         {
+          "localized_name": "steps",
           "name": "steps",
           "type": "INT",
           "widget": {
@@ -4538,6 +4560,7 @@
           "link": null
         },
         {
+          "localized_name": "sampler_name",
           "name": "sampler_name",
           "type": "COMBO",
           "widget": {
@@ -4546,6 +4569,7 @@
           "link": null
         },
         {
+          "localized_name": "scheduler",
           "name": "scheduler",
           "type": "COMBO",
           "widget": {
@@ -4554,6 +4578,7 @@
           "link": null
         },
         {
+          "localized_name": "denoise",
           "name": "denoise",
           "type": "FLOAT",
           "widget": {
@@ -4564,6 +4589,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "LATENT",
           "name": "LATENT",
           "type": "LATENT",
           "slot_index": 0,
@@ -4611,7 +4637,7 @@
         100
       ],
       "flags": {},
-      "order": 63,
+      "order": 67,
       "mode": 4,
       "inputs": [
         {
@@ -4658,10 +4684,11 @@
         175
       ],
       "flags": {},
-      "order": 64,
+      "order": 68,
       "mode": 4,
       "inputs": [
         {
+          "localized_name": "samples",
           "name": "samples",
           "type": "LATENT",
           "link": 82
@@ -4673,6 +4700,7 @@
           "link": 83
         },
         {
+          "localized_name": "tile_size",
           "name": "tile_size",
           "type": "INT",
           "widget": {
@@ -4681,6 +4709,7 @@
           "link": null
         },
         {
+          "localized_name": "overlap",
           "name": "overlap",
           "type": "INT",
           "widget": {
@@ -4689,6 +4718,7 @@
           "link": null
         },
         {
+          "localized_name": "temporal_size",
           "name": "temporal_size",
           "type": "INT",
           "widget": {
@@ -4697,6 +4727,7 @@
           "link": null
         },
         {
+          "localized_name": "temporal_overlap",
           "name": "temporal_overlap",
           "type": "INT",
           "widget": {
@@ -4707,6 +4738,7 @@
       ],
       "outputs": [
         {
+          "localized_name": "IMAGE",
           "name": "IMAGE",
           "type": "IMAGE",
           "slot_index": 0,
@@ -4715,7 +4747,7 @@
           ]
         }
       ],
-      "title": "[3-19] SeedVR2 Tiled Decoder",
+      "title": "[3-19] SeedVR2 Tiled VAE Decode",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.3.46",
@@ -4748,7 +4780,7 @@
         120
       ],
       "flags": {},
-      "order": 65,
+      "order": 69,
       "mode": 4,
       "inputs": [
         {
@@ -4783,7 +4815,7 @@
           ]
         }
       ],
-      "title": "[3-20] 🎨 CIELAB Color Match · Alignment",
+      "title": "[3-20] 🎨 CIELAB Color Match & Align",
       "properties": {
         "Node name for S&R": "SeedVR2PostProcessing",
         "cnr_id": "comfy-core",
@@ -4800,110 +4832,34 @@
     },
     {
       "id": 312,
-      "type": "RIFE VFI",
+      "type": "FrameInterpolate",
       "pos": [
         5940,
-        1255
+        1345
       ],
       "size": [
         490,
-        315
+        120
       ],
       "flags": {},
-      "order": 66,
+      "order": 59,
       "mode": 4,
       "inputs": [
         {
-          "localized_name": "frames",
-          "name": "frames",
+          "name": "interp_model",
+          "type": "INTERP_MODEL",
+          "link": 120
+        },
+        {
+          "name": "images",
           "type": "IMAGE",
           "link": 86
         },
         {
-          "localized_name": "optional_interpolation_states",
-          "name": "optional_interpolation_states",
-          "shape": 7,
-          "type": "INTERPOLATION_STATES",
-          "link": null
-        },
-        {
-          "localized_name": "ckpt_name",
-          "name": "ckpt_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "ckpt_name"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "clear_cache_after_n_frames",
-          "name": "clear_cache_after_n_frames",
-          "type": "INT",
-          "widget": {
-            "name": "clear_cache_after_n_frames"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "multiplier",
           "name": "multiplier",
           "type": "INT",
           "widget": {
             "name": "multiplier"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "fast_mode",
-          "name": "fast_mode",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "fast_mode"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "ensemble",
-          "name": "ensemble",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "ensemble"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "scale_factor",
-          "name": "scale_factor",
-          "type": "COMBO",
-          "widget": {
-            "name": "scale_factor"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "dtype",
-          "name": "dtype",
-          "type": "COMBO",
-          "widget": {
-            "name": "dtype"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "torch_compile",
-          "name": "torch_compile",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "torch_compile"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "batch_size",
-          "name": "batch_size",
-          "type": "INT",
-          "widget": {
-            "name": "batch_size"
           },
           "link": null
         }
@@ -4914,26 +4870,17 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            87
+            121
           ]
         }
       ],
-      "title": "[3-21] 🌊 RIFE 4.9 Interpolation (24→48fps)",
+      "title": "[3-21] 🌊 Core RIFE 4.26 Interpolate (24→48fps)",
       "properties": {
-        "cnr_id": "comfyui-frame-interpolation",
-        "ver": "1.0.7",
-        "Node name for S&R": "RIFE VFI"
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "FrameInterpolate"
       },
       "widgets_values": [
-        "rife49.pth",
-        10,
-        2,
-        true,
-        true,
-        1,
-        "float32",
-        false,
-        1
+        2
       ],
       "widgets_values_named": {
         "ckpt_name": "rife49.pth",
@@ -4954,14 +4901,14 @@
       "type": "VHS_VideoCombine",
       "pos": [
         5410,
-        1630
+        1875
       ],
       "size": [
         1020,
-        420
+        600
       ],
       "flags": {},
-      "order": 67,
+      "order": 46,
       "mode": 4,
       "inputs": [
         {
@@ -4975,7 +4922,7 @@
           "name": "audio",
           "shape": 7,
           "type": "AUDIO",
-          "link": null
+          "link": 116
         },
         {
           "localized_name": "meta_batch",
@@ -5089,7 +5036,7 @@
           "links": []
         }
       ],
-      "title": "[3-22] 🏆 Stage 3 Final Master (SeedVR2 3B · 48fps)",
+      "title": "[3-22] 🏆 Stage 3 Final (SeedVR2 3B · 48fps)",
       "properties": {
         "cnr_id": "comfyui-videohelpersuite",
         "ver": "1.7.2",
@@ -5098,7 +5045,7 @@
       "widgets_values": {
         "frame_rate": 48,
         "loop_count": 0,
-        "filename_prefix": "Wan22_Video_Studio/stage3_seedvr2_48fps",
+        "filename_prefix": "Stage3_SeedVR2/Wan22_v30_SeedVR2_48fps",
         "format": "video/h264-mp4",
         "pix_fmt": "yuv420p",
         "crf": 17,
@@ -5115,7 +5062,7 @@
       "widgets_values_named": {
         "frame_rate": 48,
         "loop_count": 0,
-        "filename_prefix": "Wan22_Video_Studio/stage3_seedvr2_48fps",
+        "filename_prefix": "Stage3_SeedVR2/Wan22_v30_SeedVR2_48fps",
         "format": "video/h264-mp4",
         "pix_fmt": "yuv420p",
         "crf": 17,
@@ -5137,14 +5084,14 @@
       "type": "Wan22StudioSmartFaceBlend",
       "pos": [
         1000,
-        2635
+        2660
       ],
       "size": [
         960,
-        235
+        285
       ],
       "flags": {},
-      "order": 30,
+      "order": 16,
       "mode": 0,
       "inputs": [
         {
@@ -5221,12 +5168,12 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            64,
-            67
+            67,
+            96
           ]
         }
       ],
-      "title": "[D-2] 🛡️ Smart Face Blend (Pose & Blink Anti-Ghosting)",
+      "title": "[D-2] 🛡️ Smart Face Blend (Anti-Ghosting Pose/Blink)",
       "properties": {
         "Node name for S&R": "Wan22StudioSmartFaceBlend"
       },
@@ -5241,6 +5188,1554 @@
       ],
       "color": "#232",
       "bgcolor": "#353"
+    },
+    {
+      "id": 404,
+      "type": "LoadImage",
+      "pos": [
+        30,
+        1005
+      ],
+      "size": [
+        840,
+        290
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            91
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "title": "[M1-4] 📸 End Photo (FLF Optional · BYPASS)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 508,
+      "type": "DepthAnythingV2Preprocessor",
+      "pos": [
+        30,
+        3155
+      ],
+      "size": [
+        840,
+        150
+      ],
+      "flags": {},
+      "order": 85,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 92
+        },
+        {
+          "name": "ckpt_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "ckpt_name"
+          },
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": "INT",
+          "widget": {
+            "name": "resolution"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            93
+          ]
+        }
+      ],
+      "title": "[M2-3d] 🧊 Depth Anything V2 Small (Apache-2.0 · MUTE)",
+      "properties": {
+        "cnr_id": "comfyui_controlnet_aux",
+        "Node name for S&R": "DepthAnythingV2Preprocessor"
+      },
+      "widgets_values": [
+        "depth_anything_v2_vits.pth",
+        512
+      ]
+    },
+    {
+      "id": 151,
+      "type": "BlockSparseAttention",
+      "pos": [
+        995,
+        3120
+      ],
+      "size": [
+        440,
+        230
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 94
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "[E-1] Spark Attention (BlockSparse · Default OFF)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "BlockSparseAttention"
+      },
+      "widgets_values": [
+        "spark-attn",
+        20.0,
+        0.0,
+        1.0,
+        "",
+        12288,
+        256,
+        "exact_kv_and_rows",
+        false
+      ]
+    },
+    {
+      "id": 161,
+      "type": "OpticalFlowLoader",
+      "pos": [
+        1525,
+        3120
+      ],
+      "size": [
+        440,
+        85
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OPTICAL_FLOW",
+          "type": "OPTICAL_FLOW",
+          "slot_index": 0,
+          "links": [
+            95
+          ]
+        }
+      ],
+      "title": "[F-1] RAFT Optical Flow (Comfy-Org Official)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "OpticalFlowLoader",
+        "models": [
+          {
+            "name": "raft_large_C_T_SKHT_V2-ff5fadd5.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/void-model/resolve/main/optical_flow/raft_large_C_T_SKHT_V2-ff5fadd5.safetensors",
+            "directory": "optical_flow"
+          }
+        ]
+      },
+      "widgets_values": [
+        "raft_large_C_T_SKHT_V2-ff5fadd5.safetensors"
+      ]
+    },
+    {
+      "id": 162,
+      "type": "VideoDeflicker",
+      "pos": [
+        1525,
+        3245
+      ],
+      "size": [
+        440,
+        195
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "optical_flow",
+          "type": "OPTICAL_FLOW",
+          "link": 95
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 96
+        },
+        {
+          "name": "guide",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "strength",
+          "type": "FLOAT",
+          "widget": {
+            "name": "strength"
+          },
+          "link": null
+        },
+        {
+          "name": "direction",
+          "type": "COMBO",
+          "widget": {
+            "name": "direction"
+          },
+          "link": null
+        },
+        {
+          "name": "threshold",
+          "type": "FLOAT",
+          "widget": {
+            "name": "threshold"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            64
+          ]
+        }
+      ],
+      "title": "[F-2] Video Deflicker (Bidirectional · Default OFF)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "VideoDeflicker"
+      },
+      "widgets_values": [
+        1.0,
+        "bidirectional",
+        0.1
+      ]
+    },
+    {
+      "id": 200,
+      "type": "Wan22StudioPresetDeck",
+      "pos": [
+        2090,
+        85
+      ],
+      "size": [
+        1400,
+        315
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "preset",
+          "type": "COMBO",
+          "widget": {
+            "name": "preset"
+          },
+          "link": null
+        },
+        {
+          "name": "manual_steps",
+          "type": "INT",
+          "widget": {
+            "name": "manual_steps"
+          },
+          "link": null
+        },
+        {
+          "name": "manual_cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "manual_cfg"
+          },
+          "link": null
+        },
+        {
+          "name": "manual_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "manual_shift"
+          },
+          "link": null
+        },
+        {
+          "name": "manual_nag",
+          "type": "FLOAT",
+          "widget": {
+            "name": "manual_nag"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "steps",
+          "type": "INT",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "shift",
+          "type": "FLOAT",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "nag_scale",
+          "type": "FLOAT",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "preset_info",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": []
+        }
+      ],
+      "title": "[2-0] 🎛️ Preset Deck (1-Click Auto ON/OFF)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioPresetDeck"
+      },
+      "widgets_values": [
+        "1: FastWan 10-Step (Default — Fast & Sharp)",
+        10,
+        1.0,
+        5.0,
+        4.0
+      ],
+      "color": "#1a5fb4",
+      "bgcolor": "#102845"
+    },
+    {
+      "id": 207,
+      "type": "Wan22StudioAudioRouter",
+      "pos": [
+        2090,
+        440
+      ],
+      "size": [
+        1400,
+        255
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ai_bgm_audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 111
+        },
+        {
+          "name": "external_audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 112
+        },
+        {
+          "name": "mode2_audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 113
+        },
+        {
+          "name": "audio_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio_mode"
+          },
+          "link": null
+        },
+        {
+          "name": "duration_sec",
+          "type": "INT",
+          "widget": {
+            "name": "duration_sec"
+          },
+          "link": 114
+        },
+        {
+          "name": "volume_db",
+          "type": "FLOAT",
+          "widget": {
+            "name": "volume_db"
+          },
+          "link": null
+        },
+        {
+          "name": "fade_out_sec",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fade_out_sec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 0,
+          "links": [
+            115,
+            116
+          ]
+        },
+        {
+          "name": "duration_float",
+          "type": "FLOAT",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "audio_info",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "title": "[2-3b] 🔊 Audio & BGM Studio (1-Click Auto ON/OFF)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioAudioRouter"
+      },
+      "widgets_values": [
+        "1: 🔇 Silent (Off — Default)",
+        5,
+        0.0,
+        0.4
+      ],
+      "color": "#2d3748",
+      "bgcolor": "#1a202c"
+    },
+    {
+      "id": 171,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+        1000,
+        3600
+      ],
+      "size": [
+        460,
+        105
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "ckpt_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "ckpt_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            97
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            98
+          ]
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 2,
+          "links": [
+            110
+          ]
+        }
+      ],
+      "title": "[G-1] ACE-Step 1.5 Turbo AIO (MIT Single File)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "CheckpointLoaderSimple",
+        "models": [
+          {
+            "name": "ace_step_1.5_turbo_aio.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/main/checkpoints/ace_step_1.5_turbo_aio.safetensors",
+            "directory": "checkpoints"
+          }
+        ]
+      },
+      "widgets_values": [
+        "ace_step_1.5_turbo_aio.safetensors"
+      ]
+    },
+    {
+      "id": 172,
+      "type": "ModelSamplingAuraFlow",
+      "pos": [
+        1500,
+        3600
+      ],
+      "size": [
+        460,
+        105
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 97
+        },
+        {
+          "name": "shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "shift"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            105
+          ]
+        }
+      ],
+      "title": "[G-2] AuraFlow Shift (3.0)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "ModelSamplingAuraFlow"
+      },
+      "widgets_values": [
+        3.0
+      ]
+    },
+    {
+      "id": 173,
+      "type": "TextEncodeAceStepAudio1.5",
+      "pos": [
+        1000,
+        3875
+      ],
+      "size": [
+        460,
+        390
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 98
+        },
+        {
+          "name": "tags",
+          "type": "STRING",
+          "widget": {
+            "name": "tags"
+          },
+          "link": null
+        },
+        {
+          "name": "lyrics",
+          "type": "STRING",
+          "widget": {
+            "name": "lyrics"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 102
+        },
+        {
+          "name": "bpm",
+          "type": "INT",
+          "widget": {
+            "name": "bpm"
+          },
+          "link": null
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": 101
+        },
+        {
+          "name": "timesignature",
+          "type": "COMBO",
+          "widget": {
+            "name": "timesignature"
+          },
+          "link": null
+        },
+        {
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "name": "keyscale",
+          "type": "COMBO",
+          "widget": {
+            "name": "keyscale"
+          },
+          "link": null
+        },
+        {
+          "name": "generate_audio_codes",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "generate_audio_codes"
+          },
+          "link": null
+        },
+        {
+          "name": "cfg_scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg_scale"
+          },
+          "link": null
+        },
+        {
+          "name": "temperature",
+          "type": "FLOAT",
+          "widget": {
+            "name": "temperature"
+          },
+          "link": null
+        },
+        {
+          "name": "top_p",
+          "type": "FLOAT",
+          "widget": {
+            "name": "top_p"
+          },
+          "link": null
+        },
+        {
+          "name": "top_k",
+          "type": "INT",
+          "widget": {
+            "name": "top_k"
+          },
+          "link": null
+        },
+        {
+          "name": "min_p",
+          "type": "FLOAT",
+          "widget": {
+            "name": "min_p"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            104,
+            106
+          ]
+        }
+      ],
+      "title": "[G-3] AI BGM Prompt (Mood · BPM · Instruments)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "TextEncodeAceStepAudio1.5"
+      },
+      "widgets_values": [
+        "Calm cinematic ambient piano and soft warm pad, gentle water shimmer atmosphere, instrumental film score, clean studio mix",
+        "[Instrumental]",
+        42,
+        "fixed",
+        95,
+        5.0,
+        "4",
+        "en",
+        "C major",
+        true,
+        2.0,
+        0.85,
+        0.9,
+        0,
+        0.0
+      ]
+    },
+    {
+      "id": 174,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        1500,
+        3875
+      ],
+      "size": [
+        460,
+        75
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 104
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            107
+          ]
+        }
+      ],
+      "title": "[G-4] Zero Negative Conditioning",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "ConditioningZeroOut"
+      }
+    },
+    {
+      "id": 175,
+      "type": "EmptyAceStep1.5LatentAudio",
+      "pos": [
+        1500,
+        3740
+      ],
+      "size": [
+        460,
+        100
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": 100
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "widget": {
+            "name": "batch_size"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            108
+          ]
+        }
+      ],
+      "title": "[G-5] Audio Latent (Auto Duration)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "EmptyAceStep1.5LatentAudio"
+      },
+      "widgets_values": [
+        5.0,
+        1
+      ]
+    },
+    {
+      "id": 176,
+      "type": "KSampler",
+      "pos": [
+        1500,
+        3980
+      ],
+      "size": [
+        460,
+        285
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 105
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 106
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 107
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 108
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 103
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            109
+          ]
+        }
+      ],
+      "title": "[G-6] Audio KSampler (8-Step Fast)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        8,
+        1.0,
+        "euler",
+        "simple",
+        1.0
+      ]
+    },
+    {
+      "id": 177,
+      "type": "VAEDecodeAudio",
+      "pos": [
+        1000,
+        4305
+      ],
+      "size": [
+        460,
+        85
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 109
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 110
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "slot_index": 0,
+          "links": [
+            111
+          ]
+        }
+      ],
+      "title": "[G-7] Audio VAE Decode",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "VAEDecodeAudio"
+      }
+    },
+    {
+      "id": 178,
+      "type": "LoadAudio",
+      "pos": [
+        1500,
+        4305
+      ],
+      "size": [
+        460,
+        135
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "slot_index": 0,
+          "links": [
+            112
+          ]
+        }
+      ],
+      "title": "[G-8] 📂 Load My Audio (MP3 / WAV)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "example.wav"
+      ]
+    },
+    {
+      "id": 179,
+      "type": "MathExpression|pysssss",
+      "pos": [
+        1000,
+        3740
+      ],
+      "size": [
+        460,
+        95
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "a",
+          "type": "INT,FLOAT,IMAGE,LATENT",
+          "shape": 7,
+          "link": 99
+        },
+        {
+          "name": "expression",
+          "type": "STRING",
+          "widget": {
+            "name": "expression"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "slot_index": 1,
+          "links": [
+            100,
+            101
+          ]
+        }
+      ],
+      "title": "[G-0] Sync Duration Seconds (INT→FLOAT)",
+      "properties": {
+        "cnr_id": "ComfyUI-Custom-Scripts",
+        "Node name for S&R": "MathExpression|pysssss"
+      },
+      "widgets_values": [
+        "a"
+      ]
+    },
+    {
+      "id": 308,
+      "type": "FrameInterpolationModelLoader",
+      "pos": [
+        4480,
+        745
+      ],
+      "size": [
+        800,
+        85
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INTERP_MODEL",
+          "type": "INTERP_MODEL",
+          "slot_index": 0,
+          "links": [
+            117
+          ]
+        }
+      ],
+      "title": "[3-7a] 🧠 Core RIFE 4.26 Loader (MIT · 0.49+)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "FrameInterpolationModelLoader",
+        "models": [
+          {
+            "name": "rife_v4.26.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/frame_interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
+            "directory": "frame_interpolation"
+          }
+        ]
+      },
+      "widgets_values": [
+        "rife_v4.26.safetensors"
+      ]
+    },
+    {
+      "id": 341,
+      "type": "Wan22StudioLoopSeamMaster",
+      "pos": [
+        4480,
+        1025
+      ],
+      "size": [
+        800,
+        325
+      ],
+      "flags": {},
+      "order": 70,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 118
+        },
+        {
+          "name": "loop_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "loop_mode"
+          },
+          "link": null
+        },
+        {
+          "name": "seam_frames",
+          "type": "INT",
+          "widget": {
+            "name": "seam_frames"
+          },
+          "link": null
+        },
+        {
+          "name": "trim_tail_frames",
+          "type": "INT",
+          "widget": {
+            "name": "trim_tail_frames"
+          },
+          "link": null
+        },
+        {
+          "name": "end_card_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "end_card_mode"
+          },
+          "link": null
+        },
+        {
+          "name": "end_card_text",
+          "type": "STRING",
+          "widget": {
+            "name": "end_card_text"
+          },
+          "link": null
+        },
+        {
+          "name": "end_card_frames",
+          "type": "INT",
+          "widget": {
+            "name": "end_card_frames"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            119
+          ]
+        }
+      ],
+      "title": "[3-7b] 🔁 Loop Seam & End-Card CTA (Default OFF)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioLoopSeamMaster"
+      },
+      "widgets_values": [
+        "Off",
+        8,
+        0,
+        "Off",
+        "",
+        36
+      ]
+    },
+    {
+      "id": 342,
+      "type": "Wan22StudioShotHandoff",
+      "pos": [
+        4480,
+        1395
+      ],
+      "size": [
+        800,
+        230
+      ],
+      "flags": {},
+      "order": 71,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 119
+        },
+        {
+          "name": "save_handoff",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "save_handoff"
+          },
+          "link": null
+        },
+        {
+          "name": "shot_name",
+          "type": "STRING",
+          "widget": {
+            "name": "shot_name"
+          },
+          "link": null
+        },
+        {
+          "name": "fps",
+          "type": "INT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "name": "prompt_note",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt_note"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            65
+          ]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "handoff_json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "title": "[3-7c] 📸 Shot Handoff (Last Frame + Meta · OFF)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioShotHandoff"
+      },
+      "widgets_values": [
+        false,
+        "shot_01",
+        48,
+        42,
+        ""
+      ]
+    },
+    {
+      "id": 313,
+      "type": "FrameInterpolationModelLoader",
+      "pos": [
+        5940,
+        1230
+      ],
+      "size": [
+        490,
+        85
+      ],
+      "flags": {},
+      "order": 60,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INTERP_MODEL",
+          "type": "INTERP_MODEL",
+          "slot_index": 0,
+          "links": [
+            120
+          ]
+        }
+      ],
+      "title": "[3-21a] 🧠 Core RIFE 4.26 Loader (MIT)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "FrameInterpolationModelLoader",
+        "models": [
+          {
+            "name": "rife_v4.26.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/frame_interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
+            "directory": "frame_interpolation"
+          }
+        ]
+      },
+      "widgets_values": [
+        "rife_v4.26.safetensors"
+      ]
+    },
+    {
+      "id": 343,
+      "type": "Wan22StudioLoopSeamMaster",
+      "pos": [
+        5410,
+        1505
+      ],
+      "size": [
+        490,
+        325
+      ],
+      "flags": {},
+      "order": 72,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 121
+        },
+        {
+          "name": "loop_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "loop_mode"
+          },
+          "link": null
+        },
+        {
+          "name": "seam_frames",
+          "type": "INT",
+          "widget": {
+            "name": "seam_frames"
+          },
+          "link": null
+        },
+        {
+          "name": "trim_tail_frames",
+          "type": "INT",
+          "widget": {
+            "name": "trim_tail_frames"
+          },
+          "link": null
+        },
+        {
+          "name": "end_card_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "end_card_mode"
+          },
+          "link": null
+        },
+        {
+          "name": "end_card_text",
+          "type": "STRING",
+          "widget": {
+            "name": "end_card_text"
+          },
+          "link": null
+        },
+        {
+          "name": "end_card_frames",
+          "type": "INT",
+          "widget": {
+            "name": "end_card_frames"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            122
+          ]
+        }
+      ],
+      "title": "[3-21b] 🔁 Loop Seam & End-Card (Stage 3)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioLoopSeamMaster"
+      },
+      "widgets_values": [
+        "Off",
+        8,
+        0,
+        "Off",
+        "",
+        36
+      ]
+    },
+    {
+      "id": 344,
+      "type": "Wan22StudioShotHandoff",
+      "pos": [
+        5940,
+        1505
+      ],
+      "size": [
+        490,
+        230
+      ],
+      "flags": {},
+      "order": 73,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 122
+        },
+        {
+          "name": "save_handoff",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "save_handoff"
+          },
+          "link": null
+        },
+        {
+          "name": "shot_name",
+          "type": "STRING",
+          "widget": {
+            "name": "shot_name"
+          },
+          "link": null
+        },
+        {
+          "name": "fps",
+          "type": "INT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "name": "prompt_note",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt_note"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            87
+          ]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "handoff_json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "title": "[3-21c] 📸 Shot Handoff (Stage 3)",
+      "properties": {
+        "Node name for S&R": "Wan22StudioShotHandoff"
+      },
+      "widgets_values": [
+        false,
+        "shot_01_vr2",
+        48,
+        42,
+        ""
+      ]
     }
   ],
   "links": [
@@ -5302,7 +6797,7 @@
     ],
     [
       8,
-      107,
+      151,
       0,
       108,
       0,
@@ -5473,7 +6968,7 @@
       211,
       0,
       403,
-      2,
+      3,
       "INT"
     ],
     [
@@ -5481,7 +6976,7 @@
       211,
       1,
       403,
-      3,
+      4,
       "INT"
     ],
     [
@@ -5489,7 +6984,7 @@
       215,
       0,
       403,
-      4,
+      5,
       "INT"
     ],
     [
@@ -5750,15 +7245,15 @@
     ],
     [
       64,
-      142,
+      162,
       0,
       307,
-      0,
+      1,
       "IMAGE"
     ],
     [
       65,
-      307,
+      342,
       0,
       63,
       0,
@@ -5921,12 +7416,12 @@
       322,
       0,
       312,
-      0,
+      1,
       "IMAGE"
     ],
     [
       87,
-      312,
+      344,
       0,
       262,
       0,
@@ -5947,17 +7442,273 @@
       142,
       1,
       "IMAGE"
+    ],
+    [
+      91,
+      404,
+      0,
+      403,
+      2,
+      "IMAGE"
+    ],
+    [
+      92,
+      502,
+      0,
+      508,
+      0,
+      "IMAGE"
+    ],
+    [
+      93,
+      508,
+      0,
+      507,
+      2,
+      "IMAGE"
+    ],
+    [
+      94,
+      107,
+      0,
+      151,
+      0,
+      "MODEL"
+    ],
+    [
+      95,
+      161,
+      0,
+      162,
+      0,
+      "OPTICAL_FLOW"
+    ],
+    [
+      96,
+      142,
+      0,
+      162,
+      1,
+      "IMAGE"
+    ],
+    [
+      97,
+      171,
+      0,
+      172,
+      0,
+      "MODEL"
+    ],
+    [
+      98,
+      171,
+      1,
+      173,
+      0,
+      "CLIP"
+    ],
+    [
+      99,
+      209,
+      0,
+      179,
+      0,
+      "INT"
+    ],
+    [
+      100,
+      179,
+      1,
+      175,
+      0,
+      "FLOAT"
+    ],
+    [
+      101,
+      179,
+      1,
+      173,
+      5,
+      "FLOAT"
+    ],
+    [
+      102,
+      270,
+      0,
+      173,
+      3,
+      "INT"
+    ],
+    [
+      103,
+      270,
+      0,
+      176,
+      4,
+      "INT"
+    ],
+    [
+      104,
+      173,
+      0,
+      174,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      105,
+      172,
+      0,
+      176,
+      0,
+      "MODEL"
+    ],
+    [
+      106,
+      173,
+      0,
+      176,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      107,
+      174,
+      0,
+      176,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      108,
+      175,
+      0,
+      176,
+      3,
+      "LATENT"
+    ],
+    [
+      109,
+      176,
+      0,
+      177,
+      0,
+      "LATENT"
+    ],
+    [
+      110,
+      171,
+      2,
+      177,
+      1,
+      "VAE"
+    ],
+    [
+      111,
+      177,
+      0,
+      207,
+      0,
+      "AUDIO"
+    ],
+    [
+      112,
+      178,
+      0,
+      207,
+      1,
+      "AUDIO"
+    ],
+    [
+      113,
+      502,
+      2,
+      207,
+      2,
+      "AUDIO"
+    ],
+    [
+      114,
+      209,
+      0,
+      207,
+      4,
+      "INT"
+    ],
+    [
+      115,
+      207,
+      0,
+      63,
+      1,
+      "AUDIO"
+    ],
+    [
+      116,
+      207,
+      0,
+      262,
+      1,
+      "AUDIO"
+    ],
+    [
+      117,
+      308,
+      0,
+      307,
+      0,
+      "INTERP_MODEL"
+    ],
+    [
+      118,
+      307,
+      0,
+      341,
+      0,
+      "IMAGE"
+    ],
+    [
+      119,
+      341,
+      0,
+      342,
+      0,
+      "IMAGE"
+    ],
+    [
+      120,
+      313,
+      0,
+      312,
+      0,
+      "INTERP_MODEL"
+    ],
+    [
+      121,
+      312,
+      0,
+      343,
+      0,
+      "IMAGE"
+    ],
+    [
+      122,
+      343,
+      0,
+      344,
+      0,
+      "IMAGE"
     ]
   ],
   "groups": [
     {
       "id": 6,
-      "title": "📸 [Mode 1] Standard I2V",
+      "title": "📸 [Mode 1] Standard I2V · FLF · 1-Click Loop",
       "bounding": [
         0,
         0,
         900,
-        860
+        1340
       ],
       "color": "#2a4d38",
       "flags": {}
@@ -5967,9 +7718,9 @@
       "title": "💃 [Mode 2] Motion Transfer (FunControl)",
       "bounding": [
         0,
-        920,
+        1400,
         900,
-        1730
+        1980
       ],
       "color": "#7a3f9e",
       "flags": {}
@@ -6000,7 +7751,7 @@
     },
     {
       "id": 12,
-      "title": "🎞️ [Option B] 6s+ Extension (RifleX RoPE)",
+      "title": "🎞️ [Option B] Long 6s+ Extension (RifleX RoPE)",
       "bounding": [
         1500,
         1570,
@@ -6012,7 +7763,7 @@
     },
     {
       "id": 13,
-      "title": "✨ [Option C] Motion Boost (FETA · TI2V Only)",
+      "title": "✨ [Option C] Motion Boost (FETA · Mode 1)",
       "bounding": [
         1500,
         1855,
@@ -6029,19 +7780,19 @@
         970,
         2160,
         1020,
-        740
+        825
       ],
       "color": "#2a523c",
       "flags": {}
     },
     {
       "id": 2,
-      "title": "🎛️ [Zone 2] ★ CONTROL TOWER ★",
+      "title": "🎛️ [Zone 2] ★ CENTRAL CONTROL TOWER ★",
       "bounding": [
         2060,
         0,
         1460,
-        2320
+        3040
       ],
       "color": "#2b5278",
       "flags": {}
@@ -6065,21 +7816,57 @@
         4450,
         0,
         860,
-        1850
+        2395
       ],
       "color": "#166272",
       "flags": {}
     },
     {
       "id": 5,
-      "title": "👑 Stage 3: SeedVR2 3B AI Restore · 48fps Final",
+      "title": "👑 Stage 3: SeedVR2 3B AI Restore · 48fps",
       "bounding": [
         5380,
         0,
         1080,
-        2100
+        2525
       ],
       "color": "#b06634",
+      "flags": {}
+    },
+    {
+      "id": 15,
+      "title": "⚡ [Option E] Spark Attention (BlockSparse · 0.49+)",
+      "bounding": [
+        970,
+        3035,
+        490,
+        340
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 16,
+      "title": "✨ [Option F] Video Deflicker (RAFT · 0.49+)",
+      "bounding": [
+        1500,
+        3035,
+        490,
+        430
+      ],
+      "color": "#4f8c7a",
+      "flags": {}
+    },
+    {
+      "id": 17,
+      "title": "🔊 [Option G] AI BGM · External Audio (ACE-Step 1.5 · MIT)",
+      "bounding": [
+        970,
+        3515,
+        1020,
+        980
+      ],
+      "color": "#3d6b99",
       "flags": {}
     }
   ],

@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Reference & optional model downloader for ComfyUI-Wan22-5B-Video-Studio (V2.1.0).
+"""Reference & optional model downloader for ComfyUI-Wan22-5B-Video-Studio (V3.0.0).
 
 Downloads:
-  - required   : Default Mode 1 + Stage 1/2 + Option D starter set (7 models:
-                 encoders + base + fastwan + preview + facerestore)
-  - encoders   : Shared Wan UMT5-XXL FP8 text encoder & Wan 2.2 5B VAE
-  - base       : Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1], freely swappable)
-  - fastwan    : FastWan 10-step acceleration LoRA ([1-4], freely swappable)
-  - preview    : TAEW 2.2 ultra-fast Stage 1 preview decoder (taew2_2.pth)
-  - facerestore: Option D face lock models (inswapper_128.onnx + codeformer-v0.1.0.pth)
-  - funcontrol : Optional Mode 2 FunControl 5B GGUF Q8_0 model ([M2-1])
-  - seedvr2    : Optional Stage 3 SeedVR2 3B INT8 restoration model + dedicated EMA VAE
-  - upscaler   : Optional 2x fallback upscaler (RealESRGAN_x2.pth)
-  - all        : All 11 models above
+  - required     : Default Mode 1 + Stage 1/2 + Option D starter set (8 models:
+                   encoders + base + fastwan + preview + interpolation + facerestore)
+  - encoders     : Shared Wan UMT5-XXL FP8 text encoder & Wan 2.2 5B VAE
+  - base         : Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1], freely swappable)
+  - fastwan      : FastWan 10-step acceleration LoRA ([1-4], freely swappable)
+  - preview      : TAEW 2.2 ultra-fast Stage 1 preview decoder (taew2_2.pth)
+  - interpolation: Official Comfy-Org Core RIFE 4.26 safetensors (Stage 2/3 48fps)
+  - facerestore  : Option D face lock models (inswapper_128.onnx + codeformer-v0.1.0.pth)
+  - deflicker    : Optional Option F RAFT Large optical flow safetensors (VideoDeflicker)
+  - audio        : Optional Option G ACE-Step 1.5 Turbo AIO (MIT AI BGM checkpoint)
+  - funcontrol   : Optional Mode 2 FunControl 5B GGUF Q8_0 model ([M2-1])
+  - seedvr2      : Optional Stage 3 SeedVR2 3B INT8 restoration model + dedicated EMA VAE
+  - upscaler     : Optional 2x fallback upscaler (RealESRGAN_x2.pth)
+  - all          : All 14 models above
 
 Using your own Wan 2.2 5B checkpoint (FP16/FP8/GGUF/fine-tune) or LoRA?
 Main checkpoints ([M1-1], [M2-1]) and LoRAs ([1-4]) are recommended defaults, not
@@ -115,6 +118,30 @@ MODELS: list[ModelSpec] = [
         url="https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF/resolve/main/Wan2.2-Fun-5B-Control-Q8_0.gguf",
         description="Mode 2 FunControl 5B GGUF Q8_0 checkpoint ([M2-1], 5.2 GB)",
     ),
+    # Group: interpolation (Core ComfyUI 0.49+ RIFE 4.26 safetensors)
+    ModelSpec(
+        key="rife_v426",
+        group="interpolation",
+        rel_path="frame_interpolation/rife_v4.26.safetensors",
+        url="https://huggingface.co/Comfy-Org/frame_interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
+        description="Official Comfy-Org Core RIFE v4.26 safetensors (Stage 2/3 24->48fps)",
+    ),
+    # Group: deflicker (Optional Option F RAFT Large optical flow safetensors)
+    ModelSpec(
+        key="raft_large",
+        group="deflicker",
+        rel_path="optical_flow/raft_large_C_T_SKHT_V2-ff5fadd5.safetensors",
+        url="https://huggingface.co/Comfy-Org/void-model/resolve/main/optical_flow/raft_large_C_T_SKHT_V2-ff5fadd5.safetensors",
+        description="Official Comfy-Org RAFT Large optical flow weights (Option F VideoDeflicker)",
+    ),
+    # Group: audio (Optional Option G ACE-Step 1.5 Turbo AIO — MIT)
+    ModelSpec(
+        key="ace_step_15",
+        group="audio",
+        rel_path="checkpoints/ace_step_1.5_turbo_aio.safetensors",
+        url="https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/main/checkpoints/ace_step_1.5_turbo_aio.safetensors",
+        description="ACE-Step 1.5 Turbo All-in-One checkpoint (MIT, Option G AI BGM, 9.3 GB)",
+    ),
     # Group: upscaler (Optional 2x Fallback Upscaler)
     ModelSpec(
         key="realesrgan_x2",
@@ -125,17 +152,17 @@ MODELS: list[ModelSpec] = [
     ),
 ]
 
-REQUIRED_GROUPS = {"encoders", "base", "fastwan", "preview", "facerestore"}
+REQUIRED_GROUPS = {"encoders", "base", "fastwan", "preview", "interpolation", "facerestore"}
 
 SPECIALIZED_NOTE = (
-    "Note on Custom Models, GGUF Quantizations, LoRAs & RIFE Interpolation:\n"
+    "Note on Custom Models, GGUF Quantizations, LoRAs & Core RIFE 4.26:\n"
     "  - The 'base' (wan2.2_ti2v_5B_fp16), 'funcontrol', and 'fastwan' models are verified\n"
     "    reference defaults, NOT mandatory. Already have your own Wan 2.2 5B FP16/FP8/GGUF or\n"
     "    LoRAs? Close (X) ComfyUI's Missing Models popup and pick yours in [M1-1]/[M2-1]/[1-4].\n"
     "    (Want GGUF Q4-Q8 in Mode 1? Swap [M1-1] UNETLoader for UnetLoaderGGUF.)\n"
-    "    (No Fast LoRA? Bypass [1-4], set [2-13] KSampler to 20 steps / CFG 5.0 / uni_pc,\n"
-    "    and enable Option A EasyCache + CFGZeroStar*.)\n"
-    "  - RIFE (rife49.pth) and DWPose TorchScript weights auto-download on first run."
+    "    (No Fast LoRA? Simply click the 'High Quality' LED card on [2-0] Preset Deck!)\n"
+    "  - Core FrameInterpolate (rife_v4.26.safetensors) removes the need for external RIFE node packs.\n"
+    "  - DWPose TorchScript weights auto-download on first Mode 2 run."
 )
 
 
@@ -174,7 +201,7 @@ def download_file(spec: ModelSpec, models_dir: pathlib.Path, force: bool = False
     print(f"[DOWN] {spec.key} -> {dest}")
     print(f"       URL: {spec.url}")
 
-    req = urllib.request.Request(spec.url, headers={"User-Agent": "ComfyUI-Wan22-5B-Video-Studio/2.0"})
+    req = urllib.request.Request(spec.url, headers={"User-Agent": "ComfyUI-Wan22-5B-Video-Studio/3.0"})
     try:
         with urllib.request.urlopen(req, timeout=60) as resp, tmp_path.open("wb") as out_f:
             total = int(resp.headers.get("Content-Length") or 0)
@@ -229,38 +256,44 @@ def resolve_group_specs(group: str) -> list[ModelSpec]:
 
 
 def interactive_select(models_dir: pathlib.Path, force: bool) -> int:
-    print("=== Wan 2.2 5B Video Studio — Model Downloader (V2.1.0) ===")
+    print("=== Wan 2.2 5B Video Studio — Model Downloader (V3.0.0) ===")
     print(f"Models directory: {models_dir}\n")
     print("Choose a group to download:")
-    print("  1. required    — Default Mode 1 + Stage 1/2 + Option D starter set (7 models)")
-    print("  2. encoders    — Shared Wan UMT5-XXL text encoder and Wan 2.2 VAE")
-    print("  3. base        — Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1])")
-    print("  4. fastwan     — Default FastWan FullAttn 10-step acceleration LoRA")
-    print("  5. preview     — Stage 1 TAEW ultra-fast preview decoder (taew2_2.pth)")
-    print("  6. facerestore — Option D ReActor (inswapper_128) + CodeFormer")
-    print("  7. funcontrol  — Optional Mode 2 FunControl 5B GGUF Q8_0 ([M2-1])")
-    print("  8. seedvr2     — Optional Stage 3 SeedVR2 3B INT8 + EMA VAE")
-    print("  9. upscaler    — Optional 2x RealESRGAN fallback upscaler")
-    print(" 10. all         — Download all 11 models above")
-    print(" 11. list        — Show status & URLs only")
+    print("  1. required      — Default Mode 1 + Stage 1/2 + Option D starter set (8 models)")
+    print("  2. encoders      — Shared Wan UMT5-XXL text encoder and Wan 2.2 VAE")
+    print("  3. base          — Reference Wan 2.2 5B TI2V FP16 checkpoint ([M1-1])")
+    print("  4. fastwan       — Default FastWan FullAttn 10-step acceleration LoRA")
+    print("  5. preview       — Stage 1 TAEW ultra-fast preview decoder (taew2_2.pth)")
+    print("  6. interpolation — Official Comfy-Org Core RIFE v4.26 safetensors (Stage 2/3)")
+    print("  7. facerestore   — Option D ReActor (inswapper_128) + CodeFormer")
+    print("  8. deflicker     — Optional Option F RAFT Large optical flow (VideoDeflicker)")
+    print("  9. audio         — Optional Option G ACE-Step 1.5 Turbo AIO (MIT AI BGM)")
+    print(" 10. funcontrol    — Optional Mode 2 FunControl 5B GGUF Q8_0 ([M2-1])")
+    print(" 11. seedvr2       — Optional Stage 3 SeedVR2 3B INT8 + EMA VAE")
+    print(" 12. upscaler      — Optional 2x RealESRGAN fallback upscaler")
+    print(" 13. all           — Download all 14 models above")
+    print(" 14. list          — Show status & URLs only")
     print("  0. exit\n")
 
-    choice = input("Enter choice [0-11]: ").strip()
+    choice = input("Enter choice [0-14]: ").strip()
     mapping = {
         "1": "required",
         "2": "encoders",
         "3": "base",
         "4": "fastwan",
         "5": "preview",
-        "6": "facerestore",
-        "7": "funcontrol",
-        "8": "seedvr2",
-        "9": "upscaler",
-        "10": "all",
+        "6": "interpolation",
+        "7": "facerestore",
+        "8": "deflicker",
+        "9": "audio",
+        "10": "funcontrol",
+        "11": "seedvr2",
+        "12": "upscaler",
+        "13": "all",
     }
     if choice == "0" or not choice:
         return 0
-    if choice == "11":
+    if choice == "14":
         print_catalog(models_dir)
         return 0
     if choice not in mapping:
@@ -291,9 +324,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--group",
-        choices=["required", "encoders", "base", "fastwan", "preview", "facerestore", "funcontrol", "seedvr2", "upscaler", "all"],
+        choices=["required", "encoders", "base", "fastwan", "preview", "interpolation", "facerestore", "deflicker", "audio", "funcontrol", "seedvr2", "upscaler", "all"],
         default=None,
-        help="Download all models in the specified group ('required' fetches all 7 default-run files).",
+        help="Download all models in the specified group ('required' fetches all 8 default-run files).",
     )
     parser.add_argument(
         "--item",

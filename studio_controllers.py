@@ -533,3 +533,451 @@ class Wan22StudioVRAMCleanup:
         except Exception:
             pass
         return (images, latent)
+
+
+def _sanitize_shot_name(raw_name: str) -> str:
+    """Strip Windows-forbidden characters and path separators from shot names."""
+    import re
+
+    cleaned = re.sub(r'[:/\\*?"<>|\r\n\t]+', "_", str(raw_name or "").strip())
+    cleaned = cleaned.strip(" ._")
+    return cleaned or "shot_01"
+
+
+class Wan22StudioFirstLastFrameLatent:
+    """48-channel Wan 2.2 5B TI2V latent builder with optional end_image and 1-click loop_to_start."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "vae": ("VAE",),
+                "width": ("INT", {"default": 1280, "min": 32, "max": 8192, "step": 32}),
+                "height": ("INT", {"default": 704, "min": 32, "max": 8192, "step": 32}),
+                "length": ("INT", {"default": 121, "min": 1, "max": 8192, "step": 4}),
+                "batch_size": ("INT", {"default": 1, "min": 1, "max": 4096}),
+                "loop_to_start": ("BOOLEAN", {"default": False}),
+                "end_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05}),
+            },
+            "optional": {
+                "start_image": ("IMAGE",),
+                "end_image": ("IMAGE",),
+            },
+        }
+
+    RETURN_TYPES = ("LATENT",)
+    RETURN_NAMES = ("latent",)
+    FUNCTION = "generate"
+    CATEGORY = "Wan 2.2 Video Studio"
+
+    def generate(
+        self,
+        vae,
+        width: int,
+        height: int,
+        length: int,
+        batch_size: int,
+        loop_to_start: bool = False,
+        end_strength: float = 1.0,
+        start_image=None,
+        end_image=None,
+    ):
+        import comfy.latent_formats  # type: ignore
+        import comfy.model_management as mm  # type: ignore
+        import comfy.utils  # type: ignore
+
+        t_len = ((int(length) - 1) // 4) + 1
+        latent = torch.zeros(
+            [1, 48, t_len, int(height) // 16, int(width) // 16],
+            device=mm.intermediate_device(),
+        )
+
+        target_end = end_image if end_image is not None else (
+            start_image[:1] if (loop_to_start and start_image is not None) else None
+        )
+
+        if start_image is None and target_end is None:
+            out_latent = {"samples": latent.repeat((int(batch_size),) + (1,) * (latent.ndim - 1))}
+            return (out_latent,)
+
+        mask = torch.ones(
+            [1, 1, t_len, latent.shape[-2], latent.shape[-1]],
+            device=mm.intermediate_device(),
+        )
+
+        if start_image is not None:
+            s_img = comfy.utils.common_upscale(
+                start_image[: int(length)].movedim(-1, 1),
+                int(width),
+                int(height),
+                "bilinear",
+                "center",
+            ).movedim(1, -1)
+            latent_temp = vae.encode(s_img)
+            t_write = min(int(latent_temp.shape[-3]), t_len)
+            latent[:, :, :t_write] = latent_temp[:, :, :t_write]
+            mask[:, :, :t_write] = 0.0
+
+        eff_end_strength = max(0.0, min(1.0, float(end_strength)))
+        if target_end is not None and eff_end_strength > 0.0 and t_len >= 2:
+            e_img = comfy.utils.common_upscale(
+                target_end[:1].movedim(-1, 1),
+                int(width),
+                int(height),
+                "bilinear",
+                "center",
+            ).movedim(1, -1)
+            end_latent = vae.encode(e_img)
+            latent[:, :, -1:] = end_latent[:, :, :1]
+            mask[:, :, -1:] = 1.0 - eff_end_strength
+
+        latent_format = comfy.latent_formats.Wan22()
+        latent = latent_format.process_out(latent) * mask + latent * (1.0 - mask)
+        rep = (int(batch_size),) + (1,) * (latent.ndim - 1)
+        out_latent = {
+            "samples": latent.repeat(rep),
+            "noise_mask": mask.repeat(rep),
+        }
+        return (out_latent,)
+
+
+class Wan22StudioPresetDeck:
+    """1-Click sampler and engine profile selector for Wan 2.2 5B workflows."""
+
+    PRESET_FAST = "1: FastWan 10-Step (Default — Fast & Sharp)"
+    PRESET_BASE = "2: Base 20-Step (High Quality — No Speed LoRA)"
+    PRESET_LONG = "3: Long 6s+ Safe (FastWan + RifleX)"
+    PRESET_CUSTOM = "4: Custom (Manual)"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "preset": (
+                    [cls.PRESET_FAST, cls.PRESET_BASE, cls.PRESET_LONG, cls.PRESET_CUSTOM],
+                    {"default": cls.PRESET_FAST},
+                ),
+                "manual_steps": ("INT", {"default": 10, "min": 1, "max": 60, "step": 1}),
+                "manual_cfg": ("FLOAT", {"default": 1.0, "min": 1.0, "max": 12.0, "step": 0.1}),
+                "manual_shift": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 12.0, "step": 0.5}),
+                "manual_nag": ("FLOAT", {"default": 4.0, "min": 0.0, "max": 10.0, "step": 0.5}),
+            },
+        }
+
+    RETURN_TYPES = ("INT", "FLOAT", "FLOAT", "FLOAT", "STRING")
+    RETURN_NAMES = ("steps", "cfg", "shift", "nag_scale", "preset_info")
+    FUNCTION = "select"
+    CATEGORY = "Wan 2.2 Video Studio"
+
+    def select(
+        self,
+        preset: str,
+        manual_steps: int,
+        manual_cfg: float,
+        manual_shift: float,
+        manual_nag: float,
+    ):
+        p = str(preset or "")
+        if p.startswith("1:"):
+            return (10, 1.0, 5.0, 4.0, "FastWan 10-step | CFG 1.0 | euler/simple | NAG 4.0")
+        if p.startswith("2:"):
+            return (20, 5.0, 5.0, 0.0, "Base 20-step | CFG 5.0 | uni_pc/simple | Bypass FastWan LoRA + Option A")
+        if p.startswith("3:"):
+            return (10, 1.0, 6.0, 4.0, "Long 6s+ Safe | FastWan 10-step | euler/simple | Enable Option B (RifleX)")
+        return (
+            int(manual_steps),
+            float(manual_cfg),
+            float(manual_shift),
+            float(manual_nag),
+            f"Custom | {int(manual_steps)} steps | CFG {float(manual_cfg):.1f} | Shift {float(manual_shift):.1f} | NAG {float(manual_nag):.1f}",
+        )
+
+
+class Wan22StudioLoopSeamMaster:
+    """Seamless loop post-processor (crossfade / ping-pong / tail trim) and subtle bottom CTA overlay."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "images": ("IMAGE",),
+                "loop_mode": (["Off", "Crossfade Seam", "Ping-Pong Smooth"], {"default": "Off"}),
+                "seam_frames": ("INT", {"default": 8, "min": 0, "max": 32, "step": 1}),
+                "trim_tail_frames": ("INT", {"default": 0, "min": 0, "max": 24, "step": 1}),
+                "end_card_mode": (["Off", "Subtle Bottom CTA"], {"default": "Off"}),
+                "end_card_text": ("STRING", {"default": "", "multiline": False}),
+                "end_card_frames": ("INT", {"default": 36, "min": 12, "max": 96, "step": 1}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("images",)
+    FUNCTION = "process"
+    CATEGORY = "Wan 2.2 Video Studio"
+
+    @staticmethod
+    def _apply_bottom_cta(frames: torch.Tensor, text: str, card_frames: int) -> torch.Tensor:
+        import math
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFont
+
+        n, h, w, c = frames.shape
+        if n <= 0 or not text:
+            return frames
+        k = min(max(1, int(card_frames)), n)
+        fade_len = max(1, min(12, k // 2))
+
+        bar_h = max(36, int(round(h * 0.085)))
+        overlay_rgba = Image.new("RGBA", (w, bar_h), (10, 12, 18, 178))
+        draw = ImageDraw.Draw(overlay_rgba)
+
+        font_size = max(16, int(round(bar_h * 0.42)))
+        font = None
+        for font_path in (
+            "DejaVuSans-Bold.ttf",
+            "C:\\Windows\\Fonts\\malgunbd.ttf",
+            "C:\\Windows\\Fonts\\arialbd.ttf",
+            "C:\\Windows\\Fonts\\arial.ttf",
+        ):
+            try:
+                font = ImageFont.truetype(font_path, font_size)
+                break
+            except Exception:
+                continue
+        if font is None:
+            font = ImageFont.load_default()
+
+        bbox = draw.textbbox((0, 0), text, font=font)
+        tw = bbox[2] - bbox[0]
+        th = bbox[3] - bbox[1]
+        tx = max(12, (w - tw) // 2)
+        ty = max(4, (bar_h - th) // 2 - bbox[1])
+        draw.text((tx, ty), text, fill=(255, 255, 255, 242), font=font)
+
+        ov_np = np.asarray(overlay_rgba, dtype=np.float32) / 255.0
+        ov_rgb = torch.from_numpy(ov_np[..., :3]).to(device=frames.device, dtype=torch.float32)
+        ov_alpha_base = torch.from_numpy(ov_np[..., 3:4]).to(device=frames.device, dtype=torch.float32)
+
+        out = frames.clone()
+        start_idx = n - k
+        y0 = h - bar_h
+        for i in range(k):
+            t_fade = min(1.0, float(i + 1) / float(fade_len))
+            smooth_fade = 0.5 - 0.5 * math.cos(math.pi * t_fade)
+            a = ov_alpha_base * smooth_fade
+            region = out[start_idx + i, y0:h, :, :3].to(dtype=torch.float32)
+            out[start_idx + i, y0:h, :, :3] = (region * (1.0 - a) + ov_rgb * a).clamp(0.0, 1.0).to(dtype=out.dtype)
+        return out
+
+    def process(
+        self,
+        images: torch.Tensor,
+        loop_mode: str = "Off",
+        seam_frames: int = 8,
+        trim_tail_frames: int = 0,
+        end_card_mode: str = "Off",
+        end_card_text: str = "",
+        end_card_frames: int = 36,
+    ):
+        trim = max(0, int(trim_tail_frames))
+        if loop_mode == "Off" and trim == 0 and (end_card_mode == "Off" or not str(end_card_text or "").strip()):
+            return (images,)
+
+        out = images
+        if trim > 0 and out.shape[0] > trim + 4:
+            out = out[:-trim]
+
+        n = int(out.shape[0])
+        if loop_mode == "Crossfade Seam" and n >= 8:
+            k = min(max(0, int(seam_frames)), n // 4)
+            if k >= 2:
+                head = out[:k].to(dtype=torch.float32)
+                tail = out[-k:].to(dtype=torch.float32)
+                idx = torch.linspace(0.0, 1.0, steps=k, device=out.device, dtype=torch.float32)
+                # Cosine crossfade: frame 0 starts blended from tail and smoothly settles into head
+                w_head = (0.5 - 0.5 * torch.cos(torch.pi * idx)).view(k, 1, 1, 1)
+                blended = (tail * (1.0 - w_head) + head * w_head).clamp(0.0, 1.0).to(dtype=out.dtype)
+                out = torch.cat([blended, out[k:-k]], dim=0)
+        elif loop_mode == "Ping-Pong Smooth" and n >= 3:
+            rev_interior = torch.flip(out[1:-1], dims=[0])
+            out = torch.cat([out, rev_interior], dim=0)
+
+        text_clean = str(end_card_text or "").strip()
+        if end_card_mode == "Subtle Bottom CTA" and text_clean:
+            out = self._apply_bottom_cta(out, text_clean, int(end_card_frames))
+
+        return (out,)
+
+
+class Wan22StudioShotHandoff:
+    """Extracts last frame for multi-shot chaining and optionally saves PNG + metadata JSON."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "images": ("IMAGE",),
+                "save_handoff": ("BOOLEAN", {"default": False}),
+                "shot_name": ("STRING", {"default": "shot_01", "multiline": False}),
+                "fps": ("INT", {"default": 48, "min": 1, "max": 240, "step": 1}),
+                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
+                "prompt_note": ("STRING", {"default": "", "multiline": False}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "IMAGE", "STRING")
+    RETURN_NAMES = ("images", "last_frame", "handoff_json")
+    FUNCTION = "handoff"
+    CATEGORY = "Wan 2.2 Video Studio"
+
+    def handoff(
+        self,
+        images: torch.Tensor,
+        save_handoff: bool = False,
+        shot_name: str = "shot_01",
+        fps: int = 48,
+        seed: int = 42,
+        prompt_note: str = "",
+    ):
+        import json
+        import numpy as np
+        from PIL import Image
+
+        last_frame = images[-1:]
+        safe_name = _sanitize_shot_name(shot_name)
+        meta = {
+            "shot_name": safe_name,
+            "frame_count": int(images.shape[0]),
+            "width": int(images.shape[2]),
+            "height": int(images.shape[1]),
+            "fps": int(fps),
+            "duration_sec": round(float(images.shape[0]) / float(max(1, int(fps))), 3),
+            "seed": int(seed),
+            "prompt_note": str(prompt_note or ""),
+            "saved": False,
+        }
+
+        if save_handoff:
+            try:
+                import folder_paths  # type: ignore
+
+                out_dir = os.path.join(folder_paths.get_output_directory(), "shot_handoff")
+            except Exception:
+                out_dir = os.path.join(os.getcwd(), "output", "shot_handoff")
+            os.makedirs(out_dir, exist_ok=True)
+            img_path = os.path.join(out_dir, f"{safe_name}_last.png")
+            meta_path = os.path.join(out_dir, f"{safe_name}_meta.json")
+
+            arr = (
+                (last_frame[0, ..., :3].detach().cpu().numpy().clip(0.0, 1.0) * 255.0)
+                .round()
+                .astype(np.uint8)
+            )
+            Image.fromarray(arr).save(img_path)
+            meta["saved"] = True
+            meta["last_frame_file"] = os.path.basename(img_path)
+            meta["meta_file"] = os.path.basename(meta_path)
+            with open(meta_path, "w", encoding="utf-8") as fh:
+                json.dump(meta, fh, indent=2, ensure_ascii=False)
+            LOGGER.info("[Wan22StudioShotHandoff] Saved %s & %s", img_path, meta_path)
+
+        return (images, last_frame, json.dumps(meta, ensure_ascii=False))
+
+
+class Wan22StudioAudioRouter:
+    """Lazy-evaluated 4-mode audio router (Silent / ACE-Step 1.5 AI BGM / External Audio / Mode 2 Driving Audio)."""
+
+    MODE_SILENT = "1: 🔇 Silent (Off — Default)"
+    MODE_AI_BGM = "2: 🎵 AI BGM (ACE-Step 1.5 MIT)"
+    MODE_EXTERNAL = "3: 📂 External Audio (MP3 / WAV)"
+    MODE_MODE2 = "4: 🎥 Driving Video Audio (Mode 2)"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "audio_mode": (
+                    [cls.MODE_SILENT, cls.MODE_AI_BGM, cls.MODE_EXTERNAL, cls.MODE_MODE2],
+                    {"default": cls.MODE_SILENT},
+                ),
+                "duration_sec": ("INT", {"default": 5, "min": 1, "max": 60, "step": 1}),
+                "volume_db": ("FLOAT", {"default": 0.0, "min": -24.0, "max": 12.0, "step": 0.5}),
+                "fade_out_sec": ("FLOAT", {"default": 0.4, "min": 0.0, "max": 3.0, "step": 0.1}),
+            },
+            "optional": {
+                "ai_bgm_audio": ("AUDIO", {"lazy": True}),
+                "external_audio": ("AUDIO", {"lazy": True}),
+                "mode2_audio": ("AUDIO", {"lazy": True}),
+            },
+        }
+
+    RETURN_TYPES = ("AUDIO", "FLOAT", "STRING")
+    RETURN_NAMES = ("audio", "duration_float", "audio_info")
+    FUNCTION = "route"
+    CATEGORY = "Wan 2.2 Video Studio"
+
+    def check_lazy_status(self, audio_mode, **kwargs):
+        m = str(audio_mode or "")
+        if m.startswith("2:"):
+            return ["ai_bgm_audio"] if kwargs.get("ai_bgm_audio") is None else []
+        if m.startswith("3:"):
+            return ["external_audio"] if kwargs.get("external_audio") is None else []
+        if m.startswith("4:"):
+            return ["mode2_audio"] if kwargs.get("mode2_audio") is None else []
+        return []
+
+    @staticmethod
+    def _process_audio(audio_dict: dict | None, duration_sec: int, volume_db: float, fade_out_sec: float) -> tuple[dict | None, str]:
+        if audio_dict is None or not isinstance(audio_dict, dict):
+            return (None, "no audio")
+        try:
+            wf = audio_dict.get("waveform")
+            sr = int(audio_dict.get("sample_rate", 44100) or 44100)
+        except Exception as exc:
+            LOGGER.warning("[Wan22StudioAudioRouter] Audio input unreadable (%s); falling back to silent.", exc)
+            return (None, "silent fallback (unreadable audio)")
+        if wf is None or not hasattr(wf, "shape") or wf.numel() == 0 or int(wf.shape[-1]) == 0:
+            return (None, "empty waveform")
+
+        out = wf.clone().to(dtype=torch.float32)
+        target_samples = max(1, int(round(float(duration_sec) * float(sr))))
+        if int(out.shape[-1]) > target_samples:
+            out = out[..., :target_samples]
+
+        gain = float(10.0 ** (float(volume_db) / 20.0))
+        if abs(gain - 1.0) > 1e-4:
+            out = out * gain
+
+        total_samples = int(out.shape[-1])
+        fade_samples = min(max(0, int(round(float(fade_out_sec) * float(sr)))), total_samples)
+        if fade_samples >= 2:
+            t = torch.linspace(0.0, 1.0, steps=fade_samples, device=out.device, dtype=torch.float32)
+            curve = 0.5 * (1.0 + torch.cos(torch.pi * t))
+            out[..., -fade_samples:] = out[..., -fade_samples:] * curve
+
+        out = out.clamp(-1.0, 1.0).to(dtype=wf.dtype)
+        dur = float(out.shape[-1]) / float(max(1, sr))
+        return ({"waveform": out, "sample_rate": sr}, f"{dur:.2f}s @ {sr}Hz | {float(volume_db):+.1f}dB | fade {float(fade_out_sec):.1f}s")
+
+    def route(
+        self,
+        audio_mode: str,
+        duration_sec: int,
+        volume_db: float = 0.0,
+        fade_out_sec: float = 0.4,
+        ai_bgm_audio=None,
+        external_audio=None,
+        mode2_audio=None,
+    ):
+        m = str(audio_mode or "")
+        dur_f = float(duration_sec)
+        if m.startswith("1:"):
+            return (None, dur_f, "Silent (no audio track)")
+        if m.startswith("2:"):
+            processed, info = self._process_audio(ai_bgm_audio, int(duration_sec), float(volume_db), float(fade_out_sec))
+            return (processed, dur_f, f"AI BGM (ACE-Step 1.5) | {info}")
+        if m.startswith("3:"):
+            processed, info = self._process_audio(external_audio, int(duration_sec), float(volume_db), float(fade_out_sec))
+            return (processed, dur_f, f"External Audio | {info}")
+        processed, info = self._process_audio(mode2_audio, int(duration_sec), float(volume_db), float(fade_out_sec))
+        return (processed, dur_f, f"Mode 2 Driving Audio | {info}")

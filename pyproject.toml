@@ -1,7 +1,7 @@
 [project]
 name = "wan22-5b-video-studio"
-description = "All-in-one ComfyUI custom nodes and full-spec 1:1 V2.1.0 workflow (Wan22_Video_Studio_v2.1.json) for Wan 2.2 5B: FastWan 10-step acceleration + WanVideoNAG + TAEW Stage 1 preview + MKL color lock + ReActor/CodeFormer/SmartFaceBlend face identity lock + SeedVR2 3B INT8 2x AI restore + GPU DWPose FunControl GGUF Q8_0."
-version = "2.1.0"
+description = "All-in-one ComfyUI custom nodes and full-spec 1:1 V3.0.0 workflow (Wan22_Video_Studio_v3.0.json) for Wan 2.2 5B: 1-Click LED Cockpit with safety guards, built-in Audio & BGM Studio (ACE-Step 1.5 MIT / external MP3-WAV / Mode 2 audio), Core RIFE 4.26, FLF & 1-Click Loop, LoopSeam & ShotHandoff, Spark Attention, Video Deflicker, Face Lock, SeedVR2 3B 2x, and GPU DWPose FunControl."
+version = "3.0.0"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
@@ -18,5 +18,5 @@ Issues = "https://github.com/kama0630-cmyk/ComfyUI-Wan22-5B-Video-Studio/issues"
 
 [tool.comfy]
 PublisherId = "kama0630"
-DisplayName = "Wan 2.2 5B Video Studio (0.90MP Auto-Ratio, Face Lock, SeedVR2 3B & DWPose FunControl)"
+DisplayName = "Wan 2.2 5B Video Studio (V3.0 LED Cockpit, Audio Studio, Core RIFE 4.26 & SeedVR2 3B)"
 Icon = ""

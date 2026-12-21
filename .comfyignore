@@ -1,6 +1,7 @@
 assets/
 CIVITAI_RED_DESCRIPTION.md
 download_optional_models.py
+.ruff_cache/
 __pycache__/
 *.pyc
 .git/
