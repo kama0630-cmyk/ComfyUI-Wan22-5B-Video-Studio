@@ -650,14 +650,14 @@ app.registerExtension({
         injectScrollbookSupport();
         if (typeof app.queuePrompt === "function" && !app.__wan22QueuePromptGuarded) {
             app.__wan22QueuePromptGuarded = true;
-            const origQueuePrompt = app.queuePrompt.bind(app);
+            const origQueuePrompt = app.queuePrompt;
             app.queuePrompt = function () {
                 try {
                     enforceModeSafetyGuards(app.graph, true);
                 } catch (err) {
                     console.warn("[Wan22Studio] Safety guard error before queuePrompt:", err);
                 }
-                return origQueuePrompt.apply(this, arguments);
+                return origQueuePrompt.apply(app, arguments);
             };
         }
         if (!window.__wan22SafetyEventHooked) {
