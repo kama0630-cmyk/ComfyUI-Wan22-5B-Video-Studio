@@ -5,3 +5,4 @@ download_optional_models.py
 __pycache__/
 *.pyc
 .git/
+node.zip
